@@ -18,6 +18,31 @@ const HeaderSection = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Close menu when clicking outside
+  useEffect(() => {
+    if (!menuOpen) return;
+    
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('nav') && !target.closest('button')) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, [menuOpen]);
+
+  // Prevent body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMobile) {
+      document.body.style.overflow = menuOpen ? 'hidden' : 'auto';
+    }
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
+  }, [menuOpen, isMobile]);
+
   return (
     <header className={`fixed top-0 left-0 w-full h-[90px] z-50 transition-all duration-300 ${scrolled ? 'bg-background-dark shadow-lg' : 'bg-transparent'}`}>
       <div className="container mx-auto h-full flex items-center justify-between px-4">
@@ -25,13 +50,13 @@ const HeaderSection = () => {
           <Logo />
         </div>
         
-        <nav className={`${isMobile ? (menuOpen ? 'flex' : 'hidden') : 'flex'} ${isMobile ? 'fixed top-[90px] left-0 w-full bg-background-dark p-4' : ''} md:block`}>
-          <ul className={`${isMobile ? 'flex-col space-y-4' : 'flex space-x-6'}`}>
+        <nav className={`${isMobile ? (menuOpen ? 'flex' : 'hidden') : 'flex'} ${isMobile ? 'fixed top-[90px] left-0 w-full bg-background-dark p-6 shadow-lg animate-fade-in' : ''} md:block`}>
+          <ul className={`${isMobile ? 'flex-col space-y-6' : 'flex space-x-6'}`}>
             {['Home', 'About', 'Coaches', 'Groups', 'Contact'].map((item) => (
               <li key={item}>
                 <Link 
-                  to={item === 'Home' ? '/' : `#${item.toLowerCase()}`}
-                  className="font-bold uppercase tracking-wider relative group block py-2"
+                  to={item === 'Home' ? '/' : `/#${item.toLowerCase()}`}
+                  className="font-bold uppercase tracking-wider relative group block py-2 text-lg"
                   onClick={() => setMenuOpen(false)}
                 >
                   {item}
@@ -43,8 +68,11 @@ const HeaderSection = () => {
         </nav>
         
         <button 
-          className="md:hidden text-white p-2 z-50"
-          onClick={() => setMenuOpen(!menuOpen)}
+          className="md:hidden text-white p-3 z-50 border border-transparent hover:border-[#FF1A1A]/30 rounded-md transition-all"
+          onClick={(e) => {
+            e.stopPropagation();
+            setMenuOpen(!menuOpen);
+          }}
           aria-label="Toggle menu"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

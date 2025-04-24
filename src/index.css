@@ -13,17 +13,17 @@
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply text-high-contrast font-oswald font-bold uppercase;
+    @apply text-white font-oswald font-bold uppercase;
   }
   
   p {
-    @apply text-medium-contrast;
+    @apply text-[#CFCFCF];
   }
 }
 
 @layer utilities {
   .high-contrast-button {
-    @apply bg-high-contrast-red text-white hover:bg-medium-contrast-red transition-colors;
+    @apply bg-[#FF1A1A] text-white hover:bg-[#cc0000] transition-colors;
   }
   
   .high-contrast-outline-button {
