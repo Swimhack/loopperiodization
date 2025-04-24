@@ -1,4 +1,3 @@
-
 import type { Config } from "tailwindcss";
 
 export default {
@@ -24,7 +23,6 @@ export default {
     },
     extend: {
       colors: {
-        // Enhance existing color palette for better contrast
         'brand-red': {
           DEFAULT: '#FF1A1A',
           dark: '#CC0000',
@@ -38,7 +36,6 @@ export default {
           DEFAULT: '#CFCFCF',
           dark: '#A0A0A0'
         },
-        // Add more contrast-aware color variations
         'text-primary': '#FFFFFF',
         'text-secondary': '#E0E0E0',
         'background-dark': '#0D0D0D',
@@ -52,6 +49,10 @@ export default {
       backgroundColor: {
         'high-contrast-red': '#FF1A1A',
         'medium-contrast-red': '#CC0000'
+      },
+      fontFamily: {
+        roboto: ['Roboto', 'sans-serif'],
+        oswald: ['Oswald', 'sans-serif']
       }
     },
   },
