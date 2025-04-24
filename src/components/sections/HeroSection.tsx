@@ -13,23 +13,23 @@ const HeroSection = () => {
       </div>
       
       <div className="container mx-auto px-4 text-center relative z-10">
-        <h1 className="font-oswald font-bold uppercase text-4xl md:text-6xl lg:text-7xl mb-4 animate-fade-in">
+        <h1 className="text-high-contrast font-oswald font-bold uppercase text-4xl md:text-6xl lg:text-7xl mb-4 animate-fade-in">
           UNLEASH YOUR POTENTIAL.
         </h1>
-        <p className="text-xl md:text-2xl mb-8 text-gray-300 max-w-3xl mx-auto animate-fade-in">
+        <p className="text-medium-contrast text-xl md:text-2xl mb-8 max-w-3xl mx-auto animate-fade-in">
           Elite coaching & group programs built for real results.
         </p>
         <div className="flex flex-col sm:flex-row justify-center gap-4">
           <Button 
             size="lg" 
-            className="bg-gradient-to-r from-[#FF1A1A] to-[#cc0000] hover:from-[#cc0000] hover:to-[#990000] transform hover:scale-103 transition-all font-bold text-lg"
+            className="high-contrast-button transform hover:scale-103 font-bold text-lg"
           >
             Start Coaching <ArrowRight className="ml-2" />
           </Button>
           <Button 
             variant="outline"
             size="lg"
-            className="border-[#FF1A1A] hover:bg-[#FF1A1A]/10 text-white font-bold text-lg"
+            className="high-contrast-outline-button text-white font-bold text-lg"
           >
             Learn More
           </Button>
@@ -37,7 +37,7 @@ const HeroSection = () => {
       </div>
       
       <div className="absolute bottom-8 left-0 right-0 flex justify-center animate-bounce">
-        <a href="#about" className="text-[#FF1A1A]">
+        <a href="#about" className="text-[#FF1A1A] hover:text-[#CC0000] transition-colors">
           <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
           </svg>
