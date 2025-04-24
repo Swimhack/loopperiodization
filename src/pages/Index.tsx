@@ -117,23 +117,24 @@ const Index = () => {
                 </div>
                 <div className="p-6 md:p-10">
                   <h2 className="font-oswald font-bold uppercase text-3xl md:text-4xl mb-6">ABOUT LOOP<span className="text-[#FF1A1A]">PERIODIZATION</span></h2>
-                  <p className="mb-4">
+                  <p className="mb-4 text-[#FFFFFF]">
                     Founded by elite coaches with over 20 years of experience in competitive athletics, 
                     LoopPeriodization represents the evolution of fitness training methodology.
                   </p>
-                  <p className="mb-4">
+                  <p className="mb-4 text-[#FFFFFF]">
                     Our proprietary system combines cutting-edge exercise science with personalized programming, 
                     creating results-driven cycles that continuously adapt to your progress.
                   </p>
-                  <p className="mb-6">
+                  <p className="mb-6 text-[#FFFFFF]">
                     We believe in sustainable progress through intelligent programming - no quick fixes, 
                     just consistent improvement through scientifically-backed methods.
                   </p>
                   <Button 
                     variant="default" 
                     className="bg-[#FF1A1A] hover:bg-[#cc0000] text-white font-bold"
+                    onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
                   >
-                    Our Philosophy
+                    Learn More
                   </Button>
                 </div>
               </div>
@@ -203,9 +204,9 @@ const Index = () => {
                 loading="lazy"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex flex-col justify-end p-6">
-                <h3 className="font-oswald text-xl mb-2">VISIT OUR FACILITY</h3>
-                <p className="text-gray-300">123 Fitness Avenue, Strength City</p>
-                <p className="text-gray-300">Open 5AM-10PM Daily</p>
+                <h3 className="font-oswald text-xl mb-2 text-white">VISIT OUR FACILITY</h3>
+                <p className="text-[#FFFFFF]">123 Fitness Avenue, Strength City</p>
+                <p className="text-[#FFFFFF]">Open 5AM-10PM Daily</p>
               </div>
             </div>
           </div>
@@ -219,3 +220,4 @@ const Index = () => {
 };
 
 export default Index;
+
