@@ -16,7 +16,7 @@ const programs = [
     title: "Foundation",
     price: "$99/mo",
     benefits: [
-      "2 Group Sessions Weekly",
+      "2 Training Sessions Weekly",
       "Basic Movement Assessment",
       "App Access & Tracking",
       "Monthly Progress Report"
@@ -26,22 +26,22 @@ const programs = [
     title: "Performance",
     price: "$199/mo",
     benefits: [
-      "3 Group Sessions Weekly",
-      "1 Private Session Monthly",
+      "3 Training Sessions Weekly",
       "Full Movement Assessment",
       "Personalized Mobility Protocol",
-      "Weekly Progress Check-ins"
+      "Weekly Progress Check-ins",
+      "Nutrition Guidance"
     ]
   },
   {
     title: "Elite",
     price: "$349/mo",
     benefits: [
-      "Unlimited Group Access",
-      "2 Private Sessions Weekly",
+      "5 Training Sessions Weekly",
       "Comprehensive Assessment",
       "Personalized Training Plan",
       "Nutrition Consultation",
+      "Recovery Protocols",
       "24/7 Coach Support"
     ]
   },
@@ -93,7 +93,7 @@ const ProgramSlider = () => {
                   </CardContent>
                   <CardFooter className="p-6 pt-0">
                     <Button className="w-full bg-[#FF1A1A] hover:bg-[#cc0000]">
-                      Join Program
+                      Get Started
                     </Button>
                   </CardFooter>
                 </Card>
