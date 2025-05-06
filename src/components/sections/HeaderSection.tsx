@@ -43,6 +43,15 @@ const HeaderSection = () => {
     };
   }, [menuOpen, isMobile]);
 
+  // Navigation items with proper routes
+  const navItems = [
+    { name: 'Home', path: '/' },
+    { name: 'About', path: '/#about' },
+    { name: 'Coaches', path: '/#coaches' },
+    { name: 'Programs', path: '/programs' },
+    { name: 'Contact', path: '/#contact' }
+  ];
+
   return (
     <header className={`fixed top-0 left-0 w-full h-[90px] z-50 transition-all duration-300 ${scrolled ? 'bg-background-dark shadow-lg' : 'bg-transparent'}`}>
       <div className="container mx-auto h-full flex items-center justify-between px-4">
@@ -52,14 +61,14 @@ const HeaderSection = () => {
         
         <nav className={`${isMobile ? (menuOpen ? 'flex' : 'hidden') : 'flex'} ${isMobile ? 'fixed top-[90px] left-0 w-full bg-background-dark p-6 shadow-lg animate-fade-in' : ''} md:block`}>
           <ul className={`${isMobile ? 'flex-col space-y-6' : 'flex space-x-6'}`}>
-            {['Home', 'About', 'Coaches', 'Groups', 'Contact'].map((item) => (
-              <li key={item}>
+            {navItems.map((item) => (
+              <li key={item.name}>
                 <Link 
-                  to={item === 'Home' ? '/' : `/#${item.toLowerCase()}`}
+                  to={item.path}
                   className="font-bold uppercase tracking-wider relative group block py-2 text-lg"
                   onClick={() => setMenuOpen(false)}
                 >
-                  {item}
+                  {item.name}
                   <span className="absolute bottom-0 left-1/2 w-0 h-0.5 bg-[#FF1A1A] group-hover:w-full group-hover:left-0 transition-all duration-300"></span>
                 </Link>
               </li>
