@@ -1,28 +1,11 @@
 
-import React, { useState } from 'react';
-import { ArrowRight, Upload, CloudIcon } from 'lucide-react';
+import React from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { 
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger 
-} from '@/components/ui/dialog';
-import GoogleDriveIntegration from '@/components/GoogleDriveIntegration';
-import { toast } from 'sonner';
 
 const HeroSection = () => {
   const isMobile = useIsMobile();
-  const [open, setOpen] = useState(false);
-
-  const handleFileSelect = (file: File) => {
-    // Here you would implement logic to upload the file to your server
-    // For now, we'll just show a success toast
-    toast.success(`${file.name} selected from Google Drive`);
-    setOpen(false);
-  };
 
   return (
     <section className="min-h-screen relative flex items-center justify-center pt-[90px]">
@@ -86,26 +69,6 @@ const HeroSection = () => {
           >
             Learn More
           </Button>
-          
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button 
-                variant="outline"
-                size="lg"
-                className="border-2 border-[#FF1A1A] text-white hover:bg-[#FF1A1A]/20 transition-colors w-full sm:w-auto font-bold text-lg"
-              >
-                <CloudIcon className="mr-2" /> Google Drive
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[600px]">
-              <DialogHeader>
-                <DialogTitle>Connect to Google Drive</DialogTitle>
-              </DialogHeader>
-              <div className="py-4">
-                <GoogleDriveIntegration onFileSelect={handleFileSelect} />
-              </div>
-            </DialogContent>
-          </Dialog>
         </div>
       </div>
       
