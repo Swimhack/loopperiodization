@@ -9,9 +9,9 @@ const CoachesSection = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="bg-[#1A1A1A] rounded-lg overflow-hidden">
             <img 
-              src="https://images.unsplash.com/photo-1567013127542-490d757e6349?ixlib=rb-4.0.3&auto=format&fit=crop&q=80"
+              src="/lovable-uploads/d9a5a5cf-4f9b-41c7-81e0-d62da9af86a7.png"
               alt="Coach Taylor Gohn"
-              className="w-full h-[300px] object-cover"
+              className="w-full h-[300px] object-cover object-center"
             />
           </div>
           <div className="flex flex-col justify-center">
