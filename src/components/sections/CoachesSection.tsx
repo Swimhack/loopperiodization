@@ -11,7 +11,8 @@ const CoachesSection = () => {
             <img 
               src="/lovable-uploads/d9a5a5cf-4f9b-41c7-81e0-d62da9af86a7.png"
               alt="Coach Taylor Gohn"
-              className="w-full h-[300px] object-cover object-center"
+              className="w-full h-[300px] object-cover object-center object-position-y-top"
+              style={{ objectPosition: '0 -30px' }}
             />
           </div>
           <div className="flex flex-col justify-center">
