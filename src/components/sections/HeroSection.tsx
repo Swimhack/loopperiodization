@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,18 +10,17 @@ const HeroSection = () => {
   return (
     <section className="min-h-screen relative flex items-center justify-center pt-[90px]">
       {/* Background Option 1: Diagonal Stripes */}
-      {/* 
       <div className="absolute inset-0 bg-[#0D0D0D] overflow-hidden">
         <div className="absolute inset-0" style={{
           backgroundImage: 'repeating-linear-gradient(45deg, rgba(255, 26, 26, 0.1) 0px, rgba(255, 26, 26, 0.1) 2px, transparent 2px, transparent 12px)',
           backgroundSize: '16px 16px'
         }}></div>
       </div>
-      */}
       
       {/* Alternative backgrounds - uncomment one to use */}
       
       {/* Background Option 2: Gradient Overlay */}
+      {/* 
       <div className="absolute inset-0 bg-gradient-to-br from-[#0D0D0D] via-[#1A1A1A] to-[#0D0D0D]">
         <div className="absolute inset-0 opacity-10" style={{
           backgroundImage: 'linear-gradient(135deg, rgba(255, 26, 26, 0.4) 25%, transparent 25%), linear-gradient(225deg, rgba(255, 26, 26, 0.4) 25%, transparent 25%), linear-gradient(45deg, rgba(255, 26, 26, 0.4) 25%, transparent 25%), linear-gradient(315deg, rgba(255, 26, 26, 0.4) 25%, transparent 25%)',
@@ -29,6 +29,7 @@ const HeroSection = () => {
           backgroundRepeat: 'repeat'
         }}></div>
       </div>
+      */}
       
       {/* Background Option 3: Angular Corners */}
       {/* 
