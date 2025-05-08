@@ -7,13 +7,10 @@ const CoachesSection = () => {
       <div className="container mx-auto px-4">
         <h2 className="font-oswald font-bold uppercase text-3xl md:text-4xl text-center mb-10">MEET YOUR <span className="text-[#FF1A1A]">COACH</span></h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="bg-[#1A1A1A] rounded-lg overflow-hidden">
-            <img 
-              src="/lovable-uploads/d9a5a5cf-4f9b-41c7-81e0-d62da9af86a7.png"
-              alt="Coach Taylor Gohn"
-              className="w-full h-[300px] object-cover object-center object-position-y-top"
-              style={{ objectPosition: '0 -30px' }}
-            />
+          <div className="bg-[#1A1A1A] rounded-lg p-6 flex items-center justify-center">
+            <div className="text-center">
+              <p className="text-gray-400 italic">Coach photo removed</p>
+            </div>
           </div>
           <div className="flex flex-col justify-center">
             <h3 className="font-oswald font-bold text-2xl md:text-3xl mb-2">Taylor Gohn</h3>
