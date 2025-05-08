@@ -9,11 +9,43 @@ const HeroSection = () => {
 
   return (
     <section className="min-h-screen relative flex items-center justify-center pt-[90px]">
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-        <div className={`w-[70vh] h-[70vh] rounded-full border-2 border-[#FF1A1A] opacity-10 animate-pulse ${isMobile ? 'scale-50' : ''}`}></div>
-        <div className={`absolute w-[50vh] h-[50vh] rounded-full border-2 border-[#FF1A1A] opacity-20 ${isMobile ? 'scale-50' : ''}`}></div>
-        <div className={`absolute w-[30vh] h-[30vh] rounded-full border-2 border-[#FF1A1A] opacity-30 ${isMobile ? 'scale-50' : ''}`}></div>
+      {/* Background Option 1: Diagonal Stripes */}
+      <div className="absolute inset-0 bg-[#0D0D0D] overflow-hidden">
+        <div className="absolute inset-0" style={{
+          backgroundImage: 'repeating-linear-gradient(45deg, rgba(255, 26, 26, 0.1) 0px, rgba(255, 26, 26, 0.1) 2px, transparent 2px, transparent 12px)',
+          backgroundSize: '16px 16px'
+        }}></div>
       </div>
+      
+      {/* Alternative backgrounds - uncomment one to use */}
+      {/* 
+      
+      {/* Background Option 2: Gradient Overlay */}
+      {/*
+      <div className="absolute inset-0 bg-gradient-to-br from-[#0D0D0D] via-[#1A1A1A] to-[#0D0D0D]">
+        <div className="absolute inset-0 opacity-10" style={{
+          backgroundImage: 'linear-gradient(135deg, rgba(255, 26, 26, 0.4) 25%, transparent 25%), linear-gradient(225deg, rgba(255, 26, 26, 0.4) 25%, transparent 25%), linear-gradient(45deg, rgba(255, 26, 26, 0.4) 25%, transparent 25%), linear-gradient(315deg, rgba(255, 26, 26, 0.4) 25%, transparent 25%)',
+          backgroundPosition: '10px 0, 10px 0, 0 0, 0 0',
+          backgroundSize: '20px 20px',
+          backgroundRepeat: 'repeat'
+        }}></div>
+      </div>
+      */}
+      
+      {/* Background Option 3: Angular Corners */}
+      {/*
+      <div className="absolute inset-0 bg-[#0D0D0D]">
+        <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-[#FF1A1A] opacity-10 clip-polygon-[0_0,_100%_0,_100%_100%]"></div>
+        <div className="absolute bottom-0 left-0 w-1/3 h-1/3 bg-[#FF1A1A] opacity-10 clip-polygon-[0_0,_100%_100%,_0_100%]"></div>
+      </div>
+      */}
+      
+      {/* Background Option 4: Subtle Mesh Gradient */}
+      {/*
+      <div className="absolute inset-0" style={{
+        background: 'radial-gradient(circle at top right, rgba(255, 26, 26, 0.15), transparent 70%), radial-gradient(circle at bottom left, rgba(255, 26, 26, 0.1), transparent 70%), radial-gradient(circle at center, rgba(40, 40, 40, 0.8), rgba(13, 13, 13, 1) 70%)'
+      }}></div>
+      */}
       
       <div className="container mx-auto px-4 text-center relative z-10">
         <h1 className="text-high-contrast font-oswald font-bold uppercase text-4xl md:text-6xl lg:text-7xl mb-4 animate-fade-in">
