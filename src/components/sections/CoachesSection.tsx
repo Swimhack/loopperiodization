@@ -10,12 +10,12 @@ const CoachesSection = () => {
           <div className="bg-[#1A1A1A] rounded-lg overflow-hidden">
             <img 
               src="https://images.unsplash.com/photo-1567013127542-490d757e6349?ixlib=rb-4.0.3&auto=format&fit=crop&q=80"
-              alt="Coach Marcus Johnson"
+              alt="Coach Taylor Gohn"
               className="w-full h-[300px] object-cover"
             />
           </div>
           <div className="flex flex-col justify-center">
-            <h3 className="font-oswald font-bold text-2xl md:text-3xl mb-2">Marcus Johnson</h3>
+            <h3 className="font-oswald font-bold text-2xl md:text-3xl mb-2">Taylor Gohn</h3>
             <p className="text-[#FF1A1A] text-lg font-bold uppercase tracking-wider mb-4">Performance Specialist</p>
             <div className="space-y-4">
               <p>
