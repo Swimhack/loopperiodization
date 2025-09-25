@@ -4,7 +4,6 @@ import HeaderSection from '@/components/sections/HeaderSection';
 import HeroSection from '@/components/sections/HeroSection';
 import AboutSection from '@/components/sections/AboutSection';
 import CoachesSection from '@/components/sections/CoachesSection';
-import VirtualCoachingSection from '@/components/sections/VirtualCoachingSection';
 import ContactSection from '@/components/sections/ContactSection';
 import Footer from '@/components/Footer';
 
@@ -15,7 +14,6 @@ const Index = () => {
       <HeroSection />
       <AboutSection />
       <CoachesSection />
-      <VirtualCoachingSection />
       <ContactSection />
       <Footer />
     </div>
