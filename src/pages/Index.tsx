@@ -5,8 +5,6 @@ import HeroSection from '@/components/sections/HeroSection';
 import AboutSection from '@/components/sections/AboutSection';
 import VirtualCoachingSection from '@/components/sections/VirtualCoachingSection';
 import ConsultationsSection from '@/components/sections/ConsultationsSection';
-import ContactSection from '@/components/sections/ContactSection';
-import Footer from '@/components/Footer';
 
 const Index = () => {
   return (
@@ -16,8 +14,6 @@ const Index = () => {
       <AboutSection />
       <VirtualCoachingSection />
       <ConsultationsSection />
-      <ContactSection />
-      <Footer />
     </div>
   );
 };
