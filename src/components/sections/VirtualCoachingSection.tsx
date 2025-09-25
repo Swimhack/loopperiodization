@@ -95,6 +95,7 @@ const VirtualCoachingSection = () => {
                   src="/lovable-uploads/wrestling-coaching.jpg"
                   alt="Wrestling coaching and performance training"
                   className="w-full h-[300px] object-cover"
+                  style={{ objectPosition: '50% 30%' }}
                 />
                 <div className="p-6">
                   <h4 className="font-oswald font-bold text-xl mb-4 text-center">COACHING PACKAGES</h4>
