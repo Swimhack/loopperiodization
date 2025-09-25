@@ -41,8 +41,8 @@ const AboutSection = () => {
         </Card>
         
         {/* Coach Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
-          <div className="bg-[#1A1A1A] rounded-lg overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12 items-center">
+          <div className="bg-[#1A1A1A] rounded-lg overflow-hidden flex items-center justify-center">
             <img 
               src="/lovable-uploads/coach-taylor.jpg"
               alt="Coach Taylor Gohn"
