@@ -90,27 +90,20 @@ const VirtualCoachingSection = () => {
                   Start Your Journey
                 </Button>
               </div>
-              <div className="bg-[#0D0D0D] rounded-lg overflow-hidden">
-                <img 
-                  src="/lovable-uploads/virtual-coaching.jpg"
-                  alt="One-on-one coaching consultation"
-                  className="w-full h-[300px] object-cover"
-                />
-                <div className="p-6">
-                  <h4 className="font-oswald font-bold text-xl mb-4 text-center">COACHING PACKAGES</h4>
-                  <div className="space-y-4">
-                    <div className="border-l-4 border-[#FF1A1A] pl-4">
-                      <h5 className="font-bold text-lg">Elite Package</h5>
-                      <p className="text-[#CFCFCF] text-sm">Weekly video calls + custom programming + 24/7 support</p>
-                    </div>
-                    <div className="border-l-4 border-[#FF1A1A] pl-4">
-                      <h5 className="font-bold text-lg">Performance Package</h5>
-                      <p className="text-[#CFCFCF] text-sm">Bi-weekly check-ins + personalized programming</p>
-                    </div>
-                    <div className="border-l-4 border-[#FF1A1A] pl-4">
-                      <h5 className="font-bold text-lg">Foundation Package</h5>
-                      <p className="text-[#CFCFCF] text-sm">Monthly programming updates + email support</p>
-                    </div>
+              <div className="bg-[#0D0D0D] rounded-lg p-6">
+                <h4 className="font-oswald font-bold text-xl mb-4 text-center">COACHING PACKAGES</h4>
+                <div className="space-y-4">
+                  <div className="border-l-4 border-[#FF1A1A] pl-4">
+                    <h5 className="font-bold text-lg">Elite Package</h5>
+                    <p className="text-[#CFCFCF] text-sm">Weekly video calls + custom programming + 24/7 support</p>
+                  </div>
+                  <div className="border-l-4 border-[#FF1A1A] pl-4">
+                    <h5 className="font-bold text-lg">Performance Package</h5>
+                    <p className="text-[#CFCFCF] text-sm">Bi-weekly check-ins + personalized programming</p>
+                  </div>
+                  <div className="border-l-4 border-[#FF1A1A] pl-4">
+                    <h5 className="font-bold text-lg">Foundation Package</h5>
+                    <p className="text-[#CFCFCF] text-sm">Monthly programming updates + email support</p>
                   </div>
                 </div>
               </div>

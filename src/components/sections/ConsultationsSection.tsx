@@ -94,23 +94,34 @@ const ConsultationsSection = () => {
         </div>
         
         <Card className="bg-[#1A1A1A] border-t-4 border-t-[#FF1A1A]">
-          <CardContent className="p-8 md:p-12 text-center">
-            <Target className="w-16 h-16 text-[#FF1A1A] mx-auto mb-6" />
-            <h3 className="font-oswald font-bold uppercase text-2xl md:text-3xl mb-4">
-              READY TO LEVEL UP?
-            </h3>
-            <p className="text-[#CFCFCF] text-lg mb-6 max-w-2xl mx-auto">
-              Whether you're preparing for your first competition or looking to break through to the next level, 
-              a strategic consultation can provide the clarity and direction you need to achieve your goals.
-            </p>
-            <Button 
-              variant="default" 
-              size="lg"
-              className="bg-[#FF1A1A] hover:bg-[#cc0000] text-white font-bold"
-              onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              Schedule Your Consultation
-            </Button>
+          <CardContent className="p-8 md:p-12">
+            <div className="grid md:grid-cols-2 gap-8 items-center">
+              <div className="text-center md:text-left">
+                <Target className="w-16 h-16 text-[#FF1A1A] mx-auto md:mx-0 mb-6" />
+                <h3 className="font-oswald font-bold uppercase text-2xl md:text-3xl mb-4">
+                  READY TO LEVEL UP?
+                </h3>
+                <p className="text-[#CFCFCF] text-lg mb-6">
+                  Whether you're preparing for your first competition or looking to break through to the next level, 
+                  a strategic consultation can provide the clarity and direction you need to achieve your goals.
+                </p>
+                <Button 
+                  variant="default" 
+                  size="lg"
+                  className="bg-[#FF1A1A] hover:bg-[#cc0000] text-white font-bold"
+                  onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                >
+                  Schedule Your Consultation
+                </Button>
+              </div>
+              <div className="bg-[#0D0D0D] rounded-lg overflow-hidden">
+                <img 
+                  src="/lovable-uploads/virtual-coaching.jpg"
+                  alt="Strategic coaching consultation"
+                  className="w-full h-[400px] object-cover"
+                />
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
