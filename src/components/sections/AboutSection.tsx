@@ -42,12 +42,21 @@ const AboutSection = () => {
         
         {/* Coach Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
-          <div className="bg-[#1A1A1A] rounded-lg overflow-hidden">
-            <img 
-              src="/lovable-uploads/coach-taylor.jpg"
-              alt="Coach Taylor Gohn"
-              className="w-full h-[400px] object-cover object-center"
-            />
+          <div className="space-y-4">
+            <div className="bg-[#1A1A1A] rounded-lg overflow-hidden">
+              <img 
+                src="/lovable-uploads/coach-taylor.jpg"
+                alt="Coach Taylor Gohn"
+                className="w-full h-[250px] object-cover object-center"
+              />
+            </div>
+            <div className="bg-[#1A1A1A] rounded-lg overflow-hidden">
+              <img 
+                src="/lovable-uploads/strongman-competition.jpg"
+                alt="Taylor Gohn competing in strongman competition"
+                className="w-full h-[250px] object-cover object-center"
+              />
+            </div>
           </div>
           <div className="flex flex-col justify-center">
             <h3 className="font-oswald font-bold text-2xl md:text-3xl mb-2">Taylor Gohn</h3>
