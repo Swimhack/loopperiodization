@@ -19,18 +19,14 @@ const AboutSection = () => {
                 />
               </div>
               <div className="p-6 md:p-10">
-                <h2 className="font-oswald font-bold uppercase text-3xl md:text-4xl mb-6">ABOUT LOOP<span className="text-[#FF1A1A]">PERIODIZATION</span></h2>
+                <h2 className="font-oswald font-bold uppercase text-3xl md:text-4xl mb-6">UNLOCK YOUR <span className="text-[#FF1A1A]">STRENGTH POTENTIAL</span></h2>
                 <p className="mb-4 text-[#FFFFFF]">
-                  Founded by elite coaches with over 20 years of experience in competitive athletics, 
-                  LoopPeriodization represents the evolution of fitness training methodology.
-                </p>
-                <p className="mb-4 text-[#FFFFFF]">
-                  Our proprietary system combines cutting-edge exercise science with personalized programming, 
-                  creating results-driven cycles that continuously adapt to your progress.
+                  As a seasoned strength and performance coach, I help athletes and individuals of all levels achieve their goals 
+                  in strongman, powerlifting, MMA, and beyond.
                 </p>
                 <p className="mb-6 text-[#FFFFFF]">
-                  We believe in sustainable progress through intelligent programming - no quick fixes, 
-                  just consistent improvement through scientifically-backed methods.
+                  Whether you're a top-level competitor or just starting your fitness journey, I'll guide you in building strength, 
+                  resilience, and confidence.
                 </p>
                 <Button 
                   variant="default" 
