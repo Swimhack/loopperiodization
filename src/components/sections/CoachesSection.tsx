@@ -19,12 +19,23 @@ const CoachesSection = () => {
             <p className="text-[#FF1A1A] text-lg font-bold uppercase tracking-wider mb-4">Performance Specialist</p>
             <div className="space-y-4">
               <p>
-                With over 10 years of experience training elite athletes and general fitness enthusiasts alike, 
-                I'm passionate about helping clients achieve their peak performance through customized training programs.
+                As a seasoned athlete and coach, I bring a wealth of experience and expertise to the world of strength and performance. 
+                My athletic background includes competing at the NCAA level in wrestling and representing my country on the world stage 
+                in wrestling, strongman, and stone lifting.
               </p>
               <p>
-                My approach combines the latest in sports science with practical experience to create 
-                programs that deliver measurable results in strength, conditioning, and overall athletic performance.
+                I've had the privilege of training with and being coached by Olympic gold medalists, which has given me a unique 
+                understanding of what it takes to perform at the highest level. As a coach, I've worked with an impressive range of clients, 
+                including Olympian bodybuilders, professional powerlifters, strongmen, and MMA fighters.
+              </p>
+              <p>
+                My coaching has helped numerous athletes achieve world records, and I'm proud to have played a part in their success. 
+                One of my areas of specialization is dieting and weight cutting. Having navigated the challenges of weight classes myself, 
+                I'm well-equipped to help athletes optimize their nutrition and achieve their weight goals.
+              </p>
+              <p>
+                Whether you're a seasoned competitor or just starting out on your fitness journey, I'm committed to helping you unlock 
+                your full potential and achieve your goals.
               </p>
               <div className="flex flex-wrap gap-3 mt-4">
                 <span className="bg-[#1A1A1A] px-3 py-1 rounded-full text-sm">Olympic Lifting</span>
