@@ -1,6 +1,7 @@
 import React from 'react';
 import athlete1 from '@/assets/athlete-1.jpg';
 import athlete2 from '@/assets/athlete-2.jpg';
+import athlete3 from '@/assets/athlete-3.jpg';
 
 const AthletesSection = () => {
   return (
@@ -38,6 +39,19 @@ const AthletesSection = () => {
             </div>
             <p className="text-center text-white mt-4 font-oswald text-lg">
               Ben Pollack, Mr. USA 2022, IFBB PRO
+            </p>
+          </div>
+
+          <div>
+            <div className="relative overflow-hidden rounded-lg">
+              <img 
+                src={athlete3}
+                alt="Derek Lunsford, Mr Olympia and IFBB PRO"
+                className="w-full h-[400px] object-cover hover:scale-105 transition-transform duration-300"
+              />
+            </div>
+            <p className="text-center text-white mt-4 font-oswald text-lg">
+              Derek Lunsford, Mr Olympia 2023, IFBB PRO
             </p>
           </div>
         </div>
