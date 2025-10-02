@@ -13,13 +13,18 @@ const AthletesSection = () => {
         </p>
         
         <div className="flex justify-center">
-          <div className="relative overflow-hidden rounded-lg max-w-md">
-            <img 
-              src={athlete1}
-              alt="Athlete success story"
-              className="w-full h-[400px] object-cover hover:scale-105 transition-transform duration-300"
-              style={{ objectPosition: '50% 40%' }}
-            />
+          <div className="max-w-md">
+            <div className="relative overflow-hidden rounded-lg">
+              <img 
+                src={athlete1}
+                alt="Athlete success story"
+                className="w-full h-[400px] object-cover hover:scale-105 transition-transform duration-300"
+                style={{ objectPosition: '50% 40%' }}
+              />
+            </div>
+            <p className="text-center text-white mt-4 font-oswald text-lg">
+              Jennifer Lyle, Arnold Amateur champion 2024
+            </p>
           </div>
         </div>
       </div>
