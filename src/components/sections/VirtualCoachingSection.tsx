@@ -112,6 +112,10 @@ const VirtualCoachingSection = () => {
                       <h5 className="font-bold text-lg">Foundation Package</h5>
                       <p className="text-[#CFCFCF] text-sm">monthly program updates, monthly video reviews, 24/7 support</p>
                     </div>
+                    <div className="border-l-4 border-[#FF1A1A] pl-4">
+                      <h5 className="font-bold text-lg">Diet Only Package</h5>
+                      <p className="text-[#CFCFCF] text-sm">custom diet and nutrition coaching, weekly check ins and updates, 24/7 support</p>
+                    </div>
                   </div>
                 </div>
               </div>
