@@ -4,6 +4,7 @@ import HeaderSection from '@/components/sections/HeaderSection';
 import HeroSection from '@/components/sections/HeroSection';
 import AboutSection from '@/components/sections/AboutSection';
 import VirtualCoachingSection from '@/components/sections/VirtualCoachingSection';
+import AthletesSection from '@/components/sections/AthletesSection';
 import ConsultationsSection from '@/components/sections/ConsultationsSection';
 
 const Index = () => {
@@ -19,6 +20,7 @@ const Index = () => {
         </p>
       </div>
       <ConsultationsSection />
+      <AthletesSection />
     </div>
   );
 };
