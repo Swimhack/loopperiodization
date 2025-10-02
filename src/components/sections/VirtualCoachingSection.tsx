@@ -110,7 +110,7 @@ const VirtualCoachingSection = () => {
                     </div>
                     <div className="border-l-4 border-[#FF1A1A] pl-4">
                       <h5 className="font-bold text-lg">Foundation Package</h5>
-                      <p className="text-[#CFCFCF] text-sm">Monthly programming updates + email support</p>
+                      <p className="text-[#CFCFCF] text-sm">monthly program updates, monthly video reviews, 24/7 support</p>
                     </div>
                   </div>
                 </div>
