@@ -102,7 +102,7 @@ const VirtualCoachingSection = () => {
                   <div className="space-y-4">
                     <div className="border-l-4 border-[#FF1A1A] pl-4">
                       <h5 className="font-bold text-lg">Elite Package</h5>
-                      <p className="text-[#CFCFCF] text-sm">Weekly video calls + custom programming + 24/7 support</p>
+                      <p className="text-[#CFCFCF] text-sm">weekly program updates, weekly video reviews, 24/7 support, unlimited nutrition/supplement advice</p>
                     </div>
                     <div className="border-l-4 border-[#FF1A1A] pl-4">
                       <h5 className="font-bold text-lg">Performance Package</h5>
