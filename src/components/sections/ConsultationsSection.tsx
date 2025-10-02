@@ -149,13 +149,20 @@ const ConsultationsSection = () => {
                 
                 <div>
                   <Label className="text-white mb-2 block">Select Date</Label>
-                  <Calendar
-                    mode="single"
-                    selected={formData.date}
-                    onSelect={(date) => setFormData({ ...formData, date })}
-                    disabled={(date) => date < new Date() || date.getDay() === 0 || date.getDay() === 6}
-                    className="rounded-md border border-[#333] bg-[#0D0D0D] p-3 pointer-events-auto"
-                  />
+                  <div className="flex justify-center">
+                    <Calendar
+                      mode="single"
+                      selected={formData.date}
+                      onSelect={(date) => setFormData({ ...formData, date })}
+                      disabled={(date) => {
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        return date < today || date.getDay() === 0 || date.getDay() === 6;
+                      }}
+                      initialFocus
+                      className="rounded-md border border-[#333] bg-[#0D0D0D] pointer-events-auto"
+                    />
+                  </div>
                   {errors.date && <p className="text-[#FF1A1A] text-sm mt-1">{errors.date}</p>}
                 </div>
                 
