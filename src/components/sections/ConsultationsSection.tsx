@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Target, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { z } from 'zod';
@@ -11,6 +12,7 @@ import { z } from 'zod';
 const consultationSchema = z.object({
   name: z.string().trim().min(1, { message: "Name is required" }).max(100, { message: "Name must be less than 100 characters" }),
   email: z.string().trim().email({ message: "Invalid email address" }).max(255, { message: "Email must be less than 255 characters" }),
+  level: z.enum(['beginner', 'intermediate', 'advanced', 'professional'], { message: "Please select your experience level" }),
   goals: z.string().trim().min(10, { message: "Please provide at least 10 characters describing your goals" }).max(1000, { message: "Goals must be less than 1000 characters" })
 });
 
@@ -19,6 +21,7 @@ const ConsultationsSection = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    level: '' as 'beginner' | 'intermediate' | 'advanced' | 'professional' | '',
     goals: ''
   });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -34,14 +37,14 @@ const ConsultationsSection = () => {
       
       // Here you would send the data to your backend or email service
       // For now, we'll just show a success message
-      const message = `Name: ${encodeURIComponent(validatedData.name)}%0AEmail: ${encodeURIComponent(validatedData.email)}%0AGoals: ${encodeURIComponent(validatedData.goals)}`;
+      const message = `Name: ${encodeURIComponent(validatedData.name)}%0AEmail: ${encodeURIComponent(validatedData.email)}%0ALevel: ${encodeURIComponent(validatedData.level)}%0AGoals: ${encodeURIComponent(validatedData.goals)}`;
       
       toast({
         title: "Consultation Request Submitted!",
         description: "I'll get back to you within 24 hours to discuss your goals.",
       });
       
-      setFormData({ name: '', email: '', goals: '' });
+      setFormData({ name: '', email: '', level: '', goals: '' });
       setIsSubmitting(false);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -92,6 +95,25 @@ const ConsultationsSection = () => {
                     placeholder="Your name"
                   />
                   {errors.name && <p className="text-[#FF1A1A] text-sm mt-1">{errors.name}</p>}
+                </div>
+                
+                <div>
+                  <Label htmlFor="level" className="text-white mb-2 block">Experience Level</Label>
+                  <Select
+                    value={formData.level}
+                    onValueChange={(value) => setFormData({ ...formData, level: value as 'beginner' | 'intermediate' | 'advanced' | 'professional' })}
+                  >
+                    <SelectTrigger className="bg-[#0D0D0D] border-[#333] text-white focus:border-[#FF1A1A]">
+                      <SelectValue placeholder="Select your experience level" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#1A1A1A] border-[#333] z-50">
+                      <SelectItem value="beginner" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Beginner</SelectItem>
+                      <SelectItem value="intermediate" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Intermediate</SelectItem>
+                      <SelectItem value="advanced" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Advanced</SelectItem>
+                      <SelectItem value="professional" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Professional</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {errors.level && <p className="text-[#FF1A1A] text-sm mt-1">{errors.level}</p>}
                 </div>
                 
                 <div>
