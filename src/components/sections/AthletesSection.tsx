@@ -4,6 +4,7 @@ import athlete2 from '@/assets/athlete-2.jpg';
 import athlete3 from '@/assets/athlete-3.jpg';
 import athlete4 from '@/assets/athlete-4.jpg';
 import athlete5 from '@/assets/athlete-5.jpg';
+import athlete6 from '@/assets/athlete-6.jpg';
 
 const AthletesSection = () => {
   return (
@@ -82,6 +83,19 @@ const AthletesSection = () => {
             </div>
             <p className="text-center text-white mt-4 font-oswald text-lg">
               Sean Fuller, 2023 USS National Champion
+            </p>
+          </div>
+
+          <div>
+            <div className="relative overflow-hidden rounded-lg">
+              <img 
+                src={athlete6}
+                alt="Josh Hatfield, 2023 Rainier champion, SC PRO"
+                className="w-full h-[400px] object-cover hover:scale-105 transition-transform duration-300"
+              />
+            </div>
+            <p className="text-center text-white mt-4 font-oswald text-lg">
+              Josh Hatfield, 2023 Rainier champion, SC PRO
             </p>
           </div>
         </div>
