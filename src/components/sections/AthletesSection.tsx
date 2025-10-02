@@ -12,12 +12,13 @@ const AthletesSection = () => {
           Success stories from dedicated athletes I've had the privilege to coach
         </p>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div className="relative overflow-hidden rounded-lg">
+        <div className="flex justify-center">
+          <div className="relative overflow-hidden rounded-lg max-w-md">
             <img 
               src={athlete1}
               alt="Athlete success story"
               className="w-full h-[400px] object-cover hover:scale-105 transition-transform duration-300"
+              style={{ objectPosition: '50% 40%' }}
             />
           </div>
         </div>
