@@ -1,5 +1,6 @@
 import React from 'react';
 import athlete1 from '@/assets/athlete-1.jpg';
+import athlete2 from '@/assets/athlete-2.jpg';
 
 const AthletesSection = () => {
   return (
@@ -12,18 +13,31 @@ const AthletesSection = () => {
           Success stories from dedicated athletes I've had the privilege to coach
         </p>
         
-        <div className="flex justify-center">
-          <div className="max-w-md">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          <div>
             <div className="relative overflow-hidden rounded-lg">
               <img 
                 src={athlete1}
-                alt="Athlete success story"
+                alt="Jennifer Lyle, Arnold Amateur champion"
                 className="w-full h-[400px] object-cover hover:scale-105 transition-transform duration-300"
                 style={{ objectPosition: '50% 40%' }}
               />
             </div>
             <p className="text-center text-white mt-4 font-oswald text-lg">
               Jennifer Lyle, Arnold Amateur champion 2024
+            </p>
+          </div>
+
+          <div>
+            <div className="relative overflow-hidden rounded-lg">
+              <img 
+                src={athlete2}
+                alt="Ben Pollack, Mr. USA and IFBB PRO"
+                className="w-full h-[400px] object-cover hover:scale-105 transition-transform duration-300"
+              />
+            </div>
+            <p className="text-center text-white mt-4 font-oswald text-lg">
+              Ben Pollack, Mr. USA 2022, IFBB PRO
             </p>
           </div>
         </div>
