@@ -50,6 +50,7 @@ const AthletesSection = () => {
                 src={athlete3}
                 alt="Derek Lunsford, Mr Olympia and IFBB PRO"
                 className="w-full h-[400px] object-cover hover:scale-105 transition-transform duration-300"
+                style={{ objectPosition: '50% 30%' }}
               />
             </div>
             <p className="text-center text-white mt-4 font-oswald text-lg">
