@@ -64,8 +64,9 @@ const ConsultationsSection = () => {
           STRATEGY <span className="text-[#FF1A1A]">CONSULTATIONS</span>
         </h2>
         <p className="text-center text-[#CFCFCF] text-lg mb-12 max-w-3xl mx-auto">
-          Get expert guidance tailored to your specific needs. Whether you're looking to break through plateaus, 
-          plan for competition, or optimize your training approach, I'm here to help.
+          Whether you're learning to build your own programs, a coach optimizing your training system, 
+          or an athlete needing nutrition guidance from the basics to competition weight cuts - I provide 
+          expert consulting for every level and goal.
         </p>
         
         <div className="max-w-3xl mx-auto mb-12">
