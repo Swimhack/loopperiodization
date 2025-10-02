@@ -5,16 +5,25 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Target, Send } from 'lucide-react';
+import { Calendar } from '@/components/ui/calendar';
+import { Send, Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { z } from 'zod';
+import { format } from 'date-fns';
 
 const consultationSchema = z.object({
   name: z.string().trim().min(1, { message: "Name is required" }).max(100, { message: "Name must be less than 100 characters" }),
   email: z.string().trim().email({ message: "Invalid email address" }).max(255, { message: "Email must be less than 255 characters" }),
   level: z.enum(['beginner', 'intermediate', 'advanced', 'professional'], { message: "Please select your experience level" }),
+  date: z.date({ message: "Please select a date" }),
+  timeSlot: z.string().min(1, { message: "Please select a time slot" }),
   goals: z.string().trim().min(10, { message: "Please provide at least 10 characters describing your goals" }).max(1000, { message: "Goals must be less than 1000 characters" })
 });
+
+const timeSlots = [
+  '9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM',
+  '1:00 PM', '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM'
+];
 
 const ConsultationsSection = () => {
   const { toast } = useToast();
@@ -22,11 +31,15 @@ const ConsultationsSection = () => {
     name: string;
     email: string;
     level: 'beginner' | 'intermediate' | 'advanced' | 'professional' | undefined;
+    date: Date | undefined;
+    timeSlot: string;
     goals: string;
   }>({
     name: '',
     email: '',
     level: undefined,
+    date: undefined,
+    timeSlot: '',
     goals: ''
   });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -42,14 +55,14 @@ const ConsultationsSection = () => {
       
       // Here you would send the data to your backend or email service
       // For now, we'll just show a success message
-      const message = `Name: ${encodeURIComponent(validatedData.name)}%0AEmail: ${encodeURIComponent(validatedData.email)}%0ALevel: ${encodeURIComponent(validatedData.level)}%0AGoals: ${encodeURIComponent(validatedData.goals)}`;
+      const message = `Name: ${encodeURIComponent(validatedData.name)}%0AEmail: ${encodeURIComponent(validatedData.email)}%0ALevel: ${encodeURIComponent(validatedData.level)}%0ADate: ${encodeURIComponent(format(validatedData.date, 'PPP'))}%0ATime: ${encodeURIComponent(validatedData.timeSlot)}%0AGoals: ${encodeURIComponent(validatedData.goals)}`;
       
       toast({
         title: "Consultation Request Submitted!",
         description: "I'll get back to you within 24 hours to discuss your goals.",
       });
       
-      setFormData({ name: '', email: '', level: undefined, goals: '' });
+      setFormData({ name: '', email: '', level: undefined, date: undefined, timeSlot: '', goals: '' });
       setIsSubmitting(false);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -135,6 +148,43 @@ const ConsultationsSection = () => {
                 </div>
                 
                 <div>
+                  <Label className="text-white mb-2 block">Select Date</Label>
+                  <Calendar
+                    mode="single"
+                    selected={formData.date}
+                    onSelect={(date) => setFormData({ ...formData, date })}
+                    disabled={(date) => date < new Date() || date.getDay() === 0 || date.getDay() === 6}
+                    className="rounded-md border border-[#333] bg-[#0D0D0D] p-3 pointer-events-auto"
+                  />
+                  {errors.date && <p className="text-[#FF1A1A] text-sm mt-1">{errors.date}</p>}
+                </div>
+                
+                <div>
+                  <Label className="text-white mb-2 block flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    Available Time Slots
+                  </Label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {timeSlots.map((slot) => (
+                      <Button
+                        key={slot}
+                        type="button"
+                        variant={formData.timeSlot === slot ? "default" : "outline"}
+                        className={
+                          formData.timeSlot === slot
+                            ? "bg-[#FF1A1A] hover:bg-[#cc0000] text-white"
+                            : "border-[#333] text-white hover:bg-[#FF1A1A]/20"
+                        }
+                        onClick={() => setFormData({ ...formData, timeSlot: slot })}
+                      >
+                        {slot}
+                      </Button>
+                    ))}
+                  </div>
+                  {errors.timeSlot && <p className="text-[#FF1A1A] text-sm mt-1">{errors.timeSlot}</p>}
+                </div>
+                
+                <div>
                   <Label htmlFor="goals" className="text-white mb-2 block">What Are Your Goals?</Label>
                   <Textarea
                     id="goals"
@@ -161,38 +211,6 @@ const ConsultationsSection = () => {
             </CardContent>
           </Card>
         </div>
-        
-        <Card className="bg-[#1A1A1A] border-t-4 border-t-[#FF1A1A]">
-          <CardContent className="p-8 md:p-12">
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div className="text-center md:text-left">
-                <Target className="w-16 h-16 text-[#FF1A1A] mx-auto md:mx-0 mb-6" />
-                <h3 className="font-oswald font-bold uppercase text-2xl md:text-3xl mb-4">
-                  READY TO LEVEL UP?
-                </h3>
-                <p className="text-[#CFCFCF] text-lg mb-6">
-                  Whether you're preparing for your first competition or looking to break through to the next level, 
-                  a strategic consultation can provide the clarity and direction you need to achieve your goals.
-                </p>
-                <Button 
-                  variant="default" 
-                  size="lg"
-                  className="bg-[#FF1A1A] hover:bg-[#cc0000] text-white font-bold"
-                  onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-                >
-                  Schedule Your Consultation
-                </Button>
-              </div>
-              <div className="bg-[#0D0D0D] rounded-lg overflow-hidden">
-                <img 
-                  src="/lovable-uploads/virtual-coaching.jpg"
-                  alt="Strategic coaching consultation"
-                  className="w-full h-[400px] object-cover"
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </section>
   );
