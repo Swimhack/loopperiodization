@@ -28,7 +28,7 @@ const AthletesSection = () => {
               />
             </div>
             <p className="text-center text-white mt-4 font-oswald text-lg">
-              Jennifer Lyle, Arnold Amateur champion 2024
+              Jennifer Lyle, Arnold Amateur champion 2024, 2025 Arnold Classic 7th place, 2025 Shaw Classic champion
             </p>
           </div>
 
