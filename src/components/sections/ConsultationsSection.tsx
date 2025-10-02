@@ -1,9 +1,62 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Clock, MessageSquare, Target, CheckCircle } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Target, Send } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { z } from 'zod';
+
+const consultationSchema = z.object({
+  name: z.string().trim().min(1, { message: "Name is required" }).max(100, { message: "Name must be less than 100 characters" }),
+  email: z.string().trim().email({ message: "Invalid email address" }).max(255, { message: "Email must be less than 255 characters" }),
+  goals: z.string().trim().min(10, { message: "Please provide at least 10 characters describing your goals" }).max(1000, { message: "Goals must be less than 1000 characters" })
+});
 
 const ConsultationsSection = () => {
+  const { toast } = useToast();
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    goals: ''
+  });
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrors({});
+    
+    try {
+      const validatedData = consultationSchema.parse(formData);
+      setIsSubmitting(true);
+      
+      // Here you would send the data to your backend or email service
+      // For now, we'll just show a success message
+      const message = `Name: ${encodeURIComponent(validatedData.name)}%0AEmail: ${encodeURIComponent(validatedData.email)}%0AGoals: ${encodeURIComponent(validatedData.goals)}`;
+      
+      toast({
+        title: "Consultation Request Submitted!",
+        description: "I'll get back to you within 24 hours to discuss your goals.",
+      });
+      
+      setFormData({ name: '', email: '', goals: '' });
+      setIsSubmitting(false);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const fieldErrors: { [key: string]: string } = {};
+        error.errors.forEach((err) => {
+          if (err.path) {
+            fieldErrors[err.path[0]] = err.message;
+          }
+        });
+        setErrors(fieldErrors);
+      }
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <section id="consultations" className="py-20">
       <div className="container mx-auto px-4">
@@ -15,80 +68,68 @@ const ConsultationsSection = () => {
           plan for competition, or optimize your training approach, I'm here to help.
         </p>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+        <div className="max-w-3xl mx-auto mb-12">
           <Card className="bg-[#1A1A1A] border-[#333]">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4 mb-4">
-                <Clock className="w-8 h-8 text-[#FF1A1A]" />
-                <h3 className="font-oswald font-bold text-xl">60-Minute Deep Dive</h3>
-              </div>
-              <p className="text-[#CFCFCF] mb-4">
-                Comprehensive assessment of your current training, nutrition, and goals. Perfect for 
-                athletes looking for a complete program overhaul or detailed competition strategy.
+            <CardContent className="p-8">
+              <h3 className="font-oswald font-bold uppercase text-2xl mb-6 text-center">
+                Tell Me What You're <span className="text-[#FF1A1A]">Looking For</span>
+              </h3>
+              <p className="text-[#CFCFCF] mb-8 text-center">
+                Every athlete has unique goals and challenges. Share what you want to achieve, and we'll create 
+                a custom consultation strategy to get you there.
               </p>
-              <ul className="space-y-2 mb-6">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#FF1A1A]" />
-                  <span className="text-sm text-[#CFCFCF]">Complete training analysis</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#FF1A1A]" />
-                  <span className="text-sm text-[#CFCFCF]">Nutrition optimization plan</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#FF1A1A]" />
-                  <span className="text-sm text-[#CFCFCF]">Competition timeline strategy</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#FF1A1A]" />
-                  <span className="text-sm text-[#CFCFCF]">Follow-up action plan</span>
-                </li>
-              </ul>
-              <Button 
-                variant="default" 
-                className="w-full bg-[#FF1A1A] hover:bg-[#cc0000] text-white font-bold"
-                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-              >
-                Book Deep Dive Session
-              </Button>
-            </CardContent>
-          </Card>
-          
-          <Card className="bg-[#1A1A1A] border-[#333]">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4 mb-4">
-                <MessageSquare className="w-8 h-8 text-[#FF1A1A]" />
-                <h3 className="font-oswald font-bold text-xl">30-Minute Focus Session</h3>
-              </div>
-              <p className="text-[#CFCFCF] mb-4">
-                Targeted consultation for specific questions or challenges. Ideal for quick strategy 
-                adjustments, technique troubleshooting, or competition prep check-ins.
-              </p>
-              <ul className="space-y-2 mb-6">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#FF1A1A]" />
-                  <span className="text-sm text-[#CFCFCF]">Specific problem solving</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#FF1A1A]" />
-                  <span className="text-sm text-[#CFCFCF]">Technique refinement</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#FF1A1A]" />
-                  <span className="text-sm text-[#CFCFCF]">Quick program adjustments</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#FF1A1A]" />
-                  <span className="text-sm text-[#CFCFCF]">Competition mindset coaching</span>
-                </li>
-              </ul>
-              <Button 
-                variant="outline" 
-                className="w-full border-[#FF1A1A] text-white hover:bg-[#FF1A1A]/20"
-                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-              >
-                Book Focus Session
-              </Button>
+              
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <Label htmlFor="name" className="text-white mb-2 block">Name</Label>
+                  <Input
+                    id="name"
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="bg-[#0D0D0D] border-[#333] text-white focus:border-[#FF1A1A]"
+                    placeholder="Your name"
+                  />
+                  {errors.name && <p className="text-[#FF1A1A] text-sm mt-1">{errors.name}</p>}
+                </div>
+                
+                <div>
+                  <Label htmlFor="email" className="text-white mb-2 block">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="bg-[#0D0D0D] border-[#333] text-white focus:border-[#FF1A1A]"
+                    placeholder="your.email@example.com"
+                  />
+                  {errors.email && <p className="text-[#FF1A1A] text-sm mt-1">{errors.email}</p>}
+                </div>
+                
+                <div>
+                  <Label htmlFor="goals" className="text-white mb-2 block">What Are Your Goals?</Label>
+                  <Textarea
+                    id="goals"
+                    value={formData.goals}
+                    onChange={(e) => setFormData({ ...formData, goals: e.target.value })}
+                    className="bg-[#0D0D0D] border-[#333] text-white focus:border-[#FF1A1A] min-h-[150px]"
+                    placeholder="Tell me about your training goals, challenges you're facing, competition prep needs, or anything specific you'd like to work on..."
+                  />
+                  {errors.goals && <p className="text-[#FF1A1A] text-sm mt-1">{errors.goals}</p>}
+                  <p className="text-[#888] text-sm mt-2">
+                    Be as detailed as you'd like - the more I know, the better I can help you.
+                  </p>
+                </div>
+                
+                <Button 
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full bg-[#FF1A1A] hover:bg-[#cc0000] text-white font-bold"
+                >
+                  <Send className="w-4 h-4 mr-2" />
+                  {isSubmitting ? 'Submitting...' : 'Request Consultation'}
+                </Button>
+              </form>
             </CardContent>
           </Card>
         </div>
