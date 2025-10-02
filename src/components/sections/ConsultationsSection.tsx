@@ -5,7 +5,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Calendar as CalendarIcon, Send, Clock, ChevronDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { z } from 'zod';
@@ -184,44 +183,44 @@ const ConsultationsSection = () => {
                   </p>
                 </div>
                 
-                <Collapsible open={isScheduleOpen} onOpenChange={setIsScheduleOpen}>
-                  <CollapsibleTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="w-full border-[#333] text-white hover:bg-[#FF1A1A]/20 flex items-center justify-between"
-                    >
-                      <span className="flex items-center gap-2">
-                        <CalendarIcon className="w-4 h-4" />
-                        Schedule Your Time
-                      </span>
-                      <ChevronDown className={`w-4 h-4 transition-transform ${isScheduleOpen ? 'rotate-180' : ''}`} />
-                    </Button>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent className="space-y-4 mt-4">
-                    <div>
-                      <Label className="text-white mb-2 block">Select Date</Label>
-                      <Select
-                        value={formData.date}
-                        onValueChange={(value) => setFormData({ ...formData, date: value })}
-                      >
-                        <SelectTrigger className="bg-[#0D0D0D] border-[#333] text-white focus:border-[#FF1A1A]">
-                          <SelectValue placeholder="Choose a date" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#1A1A1A] border-[#333] z-50 max-h-[300px]">
-                          {availableDates.map((date) => {
-                            const dateStr = format(date, 'PPP');
-                            return (
-                              <SelectItem key={dateStr} value={dateStr} className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">
-                                {dateStr}
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
-                      {errors.date && <p className="text-[#FF1A1A] text-sm mt-1">{errors.date}</p>}
-                    </div>
-                    
+                <div>
+                  <Label className="text-white mb-2 block">Select Date</Label>
+                  <Select
+                    value={formData.date}
+                    onValueChange={(value) => setFormData({ ...formData, date: value })}
+                  >
+                    <SelectTrigger className="bg-[#0D0D0D] border-[#333] text-white focus:border-[#FF1A1A]">
+                      <SelectValue placeholder="Choose a date" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#1A1A1A] border-[#333] z-50 max-h-[300px]">
+                      {availableDates.map((date) => {
+                        const dateStr = format(date, 'PPP');
+                        return (
+                          <SelectItem key={dateStr} value={dateStr} className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">
+                            {dateStr}
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+                  {errors.date && <p className="text-[#FF1A1A] text-sm mt-1">{errors.date}</p>}
+                </div>
+                
+                <div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full border-[#333] text-white hover:bg-[#FF1A1A]/20 flex items-center justify-between mb-4"
+                    onClick={() => setIsScheduleOpen(!isScheduleOpen)}
+                  >
+                    <span className="flex items-center gap-2">
+                      <CalendarIcon className="w-4 h-4" />
+                      Schedule Your Time
+                    </span>
+                    <ChevronDown className={`w-4 h-4 transition-transform ${isScheduleOpen ? 'rotate-180' : ''}`} />
+                  </Button>
+                  
+                  {isScheduleOpen && (
                     <div>
                       <Label className="text-white mb-2 block flex items-center gap-2">
                         <Clock className="w-4 h-4" />
@@ -246,8 +245,8 @@ const ConsultationsSection = () => {
                       </div>
                       {errors.timeSlot && <p className="text-[#FF1A1A] text-sm mt-1">{errors.timeSlot}</p>}
                     </div>
-                  </CollapsibleContent>
-                </Collapsible>
+                  )}
+                </div>
                 
                 <Button 
                   type="submit"
