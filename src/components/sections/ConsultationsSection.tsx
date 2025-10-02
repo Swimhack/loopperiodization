@@ -18,10 +18,15 @@ const consultationSchema = z.object({
 
 const ConsultationsSection = () => {
   const { toast } = useToast();
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    name: string;
+    email: string;
+    level: 'beginner' | 'intermediate' | 'advanced' | 'professional' | undefined;
+    goals: string;
+  }>({
     name: '',
     email: '',
-    level: '' as 'beginner' | 'intermediate' | 'advanced' | 'professional' | '',
+    level: undefined,
     goals: ''
   });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -44,7 +49,7 @@ const ConsultationsSection = () => {
         description: "I'll get back to you within 24 hours to discuss your goals.",
       });
       
-      setFormData({ name: '', email: '', level: '', goals: '' });
+      setFormData({ name: '', email: '', level: undefined, goals: '' });
       setIsSubmitting(false);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -98,25 +103,6 @@ const ConsultationsSection = () => {
                 </div>
                 
                 <div>
-                  <Label htmlFor="level" className="text-white mb-2 block">Experience Level</Label>
-                  <Select
-                    value={formData.level}
-                    onValueChange={(value) => setFormData({ ...formData, level: value as 'beginner' | 'intermediate' | 'advanced' | 'professional' })}
-                  >
-                    <SelectTrigger className="bg-[#0D0D0D] border-[#333] text-white focus:border-[#FF1A1A]">
-                      <SelectValue placeholder="Select your experience level" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-[#1A1A1A] border-[#333] z-50">
-                      <SelectItem value="beginner" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Beginner</SelectItem>
-                      <SelectItem value="intermediate" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Intermediate</SelectItem>
-                      <SelectItem value="advanced" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Advanced</SelectItem>
-                      <SelectItem value="professional" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Professional</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {errors.level && <p className="text-[#FF1A1A] text-sm mt-1">{errors.level}</p>}
-                </div>
-                
-                <div>
                   <Label htmlFor="email" className="text-white mb-2 block">Email</Label>
                   <Input
                     id="email"
@@ -127,6 +113,25 @@ const ConsultationsSection = () => {
                     placeholder="your.email@example.com"
                   />
                   {errors.email && <p className="text-[#FF1A1A] text-sm mt-1">{errors.email}</p>}
+                </div>
+                
+                <div>
+                  <Label htmlFor="level" className="text-white mb-2 block">Experience Level</Label>
+                  <Select
+                    value={formData.level}
+                    onValueChange={(value) => setFormData({ ...formData, level: value as 'beginner' | 'intermediate' | 'advanced' | 'professional' })}
+                  >
+                    <SelectTrigger id="level" className="bg-[#0D0D0D] border-[#333] text-white focus:border-[#FF1A1A]">
+                      <SelectValue placeholder="Select your experience level" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#1A1A1A] border-[#333] z-50">
+                      <SelectItem value="beginner" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Beginner</SelectItem>
+                      <SelectItem value="intermediate" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Intermediate</SelectItem>
+                      <SelectItem value="advanced" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Advanced</SelectItem>
+                      <SelectItem value="professional" className="text-white hover:bg-[#FF1A1A]/20 focus:bg-[#FF1A1A]/20">Professional</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {errors.level && <p className="text-[#FF1A1A] text-sm mt-1">{errors.level}</p>}
                 </div>
                 
                 <div>
