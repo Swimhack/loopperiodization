@@ -64,6 +64,7 @@ const AthletesSection = () => {
                 src={athlete4}
                 alt="Adam Derks, 105kg atlas stone world record holder"
                 className="w-full h-[400px] object-cover hover:scale-105 transition-transform duration-300"
+                style={{ objectPosition: '50% 30%' }}
               />
             </div>
             <p className="text-center text-white mt-4 font-oswald text-lg">
