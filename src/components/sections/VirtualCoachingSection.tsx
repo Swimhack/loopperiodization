@@ -106,7 +106,7 @@ const VirtualCoachingSection = () => {
                     </div>
                     <div className="border-l-4 border-[#FF1A1A] pl-4">
                       <h5 className="font-bold text-lg">Performance Package</h5>
-                      <p className="text-[#CFCFCF] text-sm">Bi-weekly check-ins + personalized programming</p>
+                      <p className="text-[#CFCFCF] text-sm">weekly program update, weekly video review, 24/7 support. (same as elite except no nutrition help)</p>
                     </div>
                     <div className="border-l-4 border-[#FF1A1A] pl-4">
                       <h5 className="font-bold text-lg">Foundation Package</h5>
