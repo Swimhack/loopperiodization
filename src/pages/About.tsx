@@ -1,6 +1,8 @@
 import React from 'react';
 import HeaderSection from '@/components/sections/HeaderSection';
 import AboutSection from '@/components/sections/AboutSection';
+import MissionSection from '@/components/sections/MissionSection';
+import ValuesSection from '@/components/sections/ValuesSection';
 import AthletesSection from '@/components/sections/AthletesSection';
 
 const About = () => {
@@ -9,6 +11,8 @@ const About = () => {
       <HeaderSection />
       <div className="pt-[90px]">
         <AboutSection />
+        <MissionSection />
+        <ValuesSection />
         <AthletesSection />
       </div>
     </div>
@@ -16,3 +20,4 @@ const About = () => {
 };
 
 export default About;
+
