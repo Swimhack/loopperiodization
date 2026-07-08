@@ -28,9 +28,11 @@ const HeaderSection = () => {
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
     { name: '1-on-1 Coaching', path: '/coaching' },
+    { name: 'Massage', path: '/massage' },
     { name: 'Consultations', path: '/consultations' },
     { name: 'Contact', path: '/contact' },
   ];
+
 
   return (
     <header className={`fixed top-0 left-0 w-full h-[90px] z-50 transition-all duration-300 ${scrolled ? 'bg-background-dark shadow-lg' : 'bg-transparent'}`}>
