@@ -46,10 +46,10 @@ const HeaderSection = () => {
   // Navigation items with proper routes
   const navItems = [
     { name: 'Home', path: '/' },
-    { name: 'About', path: '/#about' },
-    { name: '1-on-1 Coaching', path: '/#virtual-coaching' },
-    { name: 'Consultations', path: '/#consultations' },
-    { name: 'Contact', path: '/#contact' }
+    { name: 'About', path: '/about' },
+    { name: '1-on-1 Coaching', path: '/coaching' },
+    { name: 'Consultations', path: '/consultations' },
+    { name: 'Contact', path: '/contact' }
   ];
 
   return (
