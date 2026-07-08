@@ -89,30 +89,24 @@ const MassageSection = () => {
                   Book a Session
                 </Button>
               </div>
-              <div className="bg-[#0D0D0D] rounded-lg overflow-hidden">
-                <img
-                  src="/lovable-uploads/massage-therapy.jpg"
-                  alt="Licensed massage therapy for athletes"
-                  className="w-full h-[300px] object-cover"
-                />
-                <div className="p-6">
-                  <h4 className="font-oswald font-bold text-xl mb-4 text-center">SESSION OPTIONS</h4>
-                  <div className="space-y-4">
-                    <div className="border-l-4 border-[#FF1A1A] pl-4">
-                      <h5 className="font-bold text-lg">30-Minute Session</h5>
-                      <p className="text-[#CFCFCF] text-sm">Focused work on one or two problem areas</p>
-                    </div>
-                    <div className="border-l-4 border-[#FF1A1A] pl-4">
-                      <h5 className="font-bold text-lg">60-Minute Session</h5>
-                      <p className="text-[#CFCFCF] text-sm">Full-body recovery or targeted deep work</p>
-                    </div>
-                    <div className="border-l-4 border-[#FF1A1A] pl-4">
-                      <h5 className="font-bold text-lg">90-Minute Session</h5>
-                      <p className="text-[#CFCFCF] text-sm">Comprehensive treatment for full recovery</p>
-                    </div>
+              <div className="bg-[#0D0D0D] rounded-lg overflow-hidden p-6">
+                <h4 className="font-oswald font-bold text-xl mb-6 text-center">SESSION OPTIONS</h4>
+                <div className="space-y-4">
+                  <div className="border-l-4 border-[#FF1A1A] pl-4">
+                    <h5 className="font-bold text-lg">30-Minute Session</h5>
+                    <p className="text-[#CFCFCF] text-sm">Focused work on one or two problem areas</p>
+                  </div>
+                  <div className="border-l-4 border-[#FF1A1A] pl-4">
+                    <h5 className="font-bold text-lg">60-Minute Session</h5>
+                    <p className="text-[#CFCFCF] text-sm">Full-body recovery or targeted deep work</p>
+                  </div>
+                  <div className="border-l-4 border-[#FF1A1A] pl-4">
+                    <h5 className="font-bold text-lg">90-Minute Session</h5>
+                    <p className="text-[#CFCFCF] text-sm">Comprehensive treatment for full recovery</p>
                   </div>
                 </div>
               </div>
+
             </div>
           </CardContent>
         </Card>
