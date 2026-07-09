@@ -26,7 +26,6 @@ const HeaderSection = () => {
 
   const navItems = [
     { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
     { name: '1-on-1 Coaching', path: '/coaching' },
     { name: 'Massage', path: '/massage' },
     { name: 'Consultations', path: '/consultations' },
