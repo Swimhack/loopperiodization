@@ -30,7 +30,10 @@ const AboutSection = () => {
                 As a performance specialist and a licensed massage therapist, I work across the full picture. Coaching builds your capacity. Massage and tissue work protect it. Together, they keep you training, competing, and living without hitting the same walls over and over.
               </p>
               <p>
-                My background comes from international and world-level competition in wrestling, strongman, and stone lifting, plus years of training alongside Olympic-level coaches. That experience taught me that the best results come from meeting people where they are, not forcing them into a template. I work with first-time competitors, world-record holders, professionals, and everyday people who simply want to be stronger and healthier.
+                My background comes from international and world-level competition in wrestling, strongman, and stone lifting, plus years of training alongside Olympic-level coaches. That experience taught me that the best results come from meeting people where they are, not forcing them into a template.
+              </p>
+              <p>
+                This work is guided by five values: equanimity, discernment, excellence, fairness, and gratitude. They shape how I coach, how I treat people, and how I approach every session.
               </p>
             </div>
 
