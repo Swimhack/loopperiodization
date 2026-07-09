@@ -26,7 +26,7 @@ const ValuesSection = () => {
     },
     {
       number: '04',
-      icon: <Scales className="w-8 h-8 text-[#FF1A1A]" />,
+      icon: <Handshake className="w-8 h-8 text-[#FF1A1A]" />,
       title: 'Fairness',
       description: 'Honest treatment of yourself and the people you work with. Fairness depends on a calm mind, clear judgment, and a real standard to measure against.',
       builds: 'Requires the three above.'
