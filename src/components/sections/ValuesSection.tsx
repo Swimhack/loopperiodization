@@ -1,27 +1,32 @@
 import React from 'react';
-import { Shield, Dumbbell, Brain, Sparkles } from 'lucide-react';
+import { Scale, Eye, Trophy, Scale as FairnessIcon, Heart } from 'lucide-react';
 
 const ValuesSection = () => {
   const values = [
     {
-      icon: <Shield className="w-8 h-8 text-[#FF1A1A]" />,
-      title: 'Integrity',
-      description: 'I give you honest feedback, realistic expectations, and a plan that fits your actual life — not just what looks good on paper.'
+      icon: <Scale className="w-8 h-8 text-[#FF1A1A]" />,
+      title: 'Equanimity',
+      description: 'Stay steady through the highs and lows. Progress is not a straight line, and composure under pressure is what keeps you moving forward.'
     },
     {
-      icon: <Dumbbell className="w-8 h-8 text-[#FF1A1A]" />,
-      title: 'Discipline',
-      description: 'Champions are built through consistent, focused work. I help you show up with purpose even when motivation fades.'
+      icon: <Eye className="w-8 h-8 text-[#FF1A1A]" />,
+      title: 'Discernment',
+      description: 'Make clear, honest decisions about what your body needs. Good judgment separates training hard from training smart.'
     },
     {
-      icon: <Brain className="w-8 h-8 text-[#FF1A1A]" />,
-      title: 'Education',
-      description: 'I don’t just write programs — I teach you why we’re doing what we’re doing so you can make better decisions for yourself.'
-    },
-    {
-      icon: <Sparkles className="w-8 h-8 text-[#FF1A1A]" />,
+      icon: <Trophy className="w-8 h-8 text-[#FF1A1A]" />,
       title: 'Excellence',
-      description: 'Whether you’re chasing a world record or your first competition, I bring the same focus, detail, and energy to your preparation.'
+      description: 'Hold a high standard for the work, not just the outcome. Show up with intent, attention to detail, and respect for the process.'
+    },
+    {
+      icon: <FairnessIcon className="w-8 h-8 text-[#FF1A1A]" />,
+      title: 'Fairness',
+      description: 'Treat people with honesty and give them what they actually need. No shortcuts, no gimmicks, just straightforward guidance.'
+    },
+    {
+      icon: <Heart className="w-8 h-8 text-[#FF1A1A]" />,
+      title: 'Gratitude',
+      description: 'Respect the body, the journey, and the people who show up. Gratitude keeps the work grounded and sustainable over the long run.'
     }
   ];
 
@@ -29,13 +34,13 @@ const ValuesSection = () => {
     <section id="values" className="py-20 bg-[#0D0D0D]">
       <div className="container mx-auto px-4">
         <h2 className="font-oswald font-bold uppercase text-3xl md:text-4xl text-center mb-4">
-          MY <span className="text-[#FF1A1A]">PILLARS</span>
+          MY <span className="text-[#FF1A1A]">VALUES</span>
         </h2>
         <p className="text-center text-[#CFCFCF] text-lg mb-12 max-w-3xl mx-auto">
-          These four principles guide everything I do — from programming and nutrition to recovery and competition prep.
+          These five principles guide every decision, every program, and every session.
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {values.map((value, index) => (
             <div
               key={index}
