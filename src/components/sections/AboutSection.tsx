@@ -36,7 +36,7 @@ const AboutSection = () => {
                 My background comes from international and world-level competition in wrestling, strongman, and stone lifting, plus years of training alongside Olympic-level coaches. That experience taught me that the best results come from meeting people where they are, not forcing them into a template.
               </p>
               <p>
-                As a coach, I've worked with professional and elite athletes across ten different sports, and I've held multiple world records and world titles across strongman, wrestling, and stone lifting. That range — across disciplines and levels — is what shapes how I read an athlete and adapt a plan.
+                As a coach, I've worked with professional and elite athletes across ten different sports, and I've held multiple world records and world titles across strongman, wrestling, stone lifting, and powerlifting. That range — across disciplines and levels — is what shapes how I read an athlete and adapt a plan.
               </p>
               <p>
                 This work is guided by five values: equanimity, discernment, excellence, fairness, and gratitude. They shape how I coach, how I treat people, and how I approach every session.
