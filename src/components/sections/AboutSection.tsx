@@ -30,6 +30,9 @@ const AboutSection = () => {
                 As a performance specialist and a licensed massage therapist, I work across the full picture. Coaching builds your capacity. Massage and tissue work protect it. Together, they keep you training, competing, and living without hitting the same walls over and over.
               </p>
               <p>
+                That training background also sits alongside deep tissue and spa work, so you don't need to be an athlete to book a session.
+              </p>
+              <p>
                 My background comes from international and world-level competition in wrestling, strongman, and stone lifting, plus years of training alongside Olympic-level coaches. That experience taught me that the best results come from meeting people where they are, not forcing them into a template.
               </p>
               <p>
