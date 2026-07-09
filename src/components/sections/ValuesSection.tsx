@@ -1,5 +1,5 @@
 import React from 'react';
-import { Scale, Eye, Trophy, Scales, Heart, ArrowDown } from 'lucide-react';
+import { Scale, Eye, Trophy, Handshake, Heart, ArrowDown } from 'lucide-react';
 
 const ValuesSection = () => {
   const values = [
