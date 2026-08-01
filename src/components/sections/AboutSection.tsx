@@ -26,7 +26,7 @@ const AboutSection = () => {
                 I believe performance is for everyone — not just elite athletes, and not just one sport. Whether you're a powerlifter, strongman, martial artist, runner, or someone trying to feel better in daily life, the same principles apply: move well, recover well, and build consistency over time.
               </p>
               <p>
-                As a performance specialist, licensed massage therapist, and kinesiology practitioner, I work across the full picture: training, nutrition, recovery, and tissue work. Coaching builds your capacity. Nutrition and massage protect it. My massage background includes sports, deep tissue, and spa work — so you don't need to be an athlete to book a session.
+                As a performance specialist, licensed massage therapist, and kinesiology practitioner with formal training in anatomy and nutrition, I work across the full picture: programming, fueling, recovery, and hands-on tissue work. Coaching builds your capacity. Nutrition and massage protect it. My massage background includes sports, deep tissue, and spa work — so you don't need to be an athlete to book a session.
               </p>
               <p>
                 My own background comes from international and world-level competition in wrestling, strongman, and stone lifting, plus years of training alongside Olympic-level coaches. As a coach, I've worked with professional and elite athletes across ten different sports, and I've held multiple world records and world titles across strongman, wrestling, stone lifting, and powerlifting. That range — across disciplines and levels — is what shapes how I read an athlete and adapt a plan.
