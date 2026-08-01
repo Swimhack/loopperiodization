@@ -3,14 +3,14 @@ import { Button } from '@/components/ui/button';
 
 const AboutSection = () => {
   return (
-    <section id="about" className="py-20 md:py-28">
+    <section id="about" className="pt-16 md:pt-20 pb-20 md:pb-28">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
           <div className="bg-[#1A1A1A] rounded-lg overflow-hidden flex items-center justify-center">
             <img
               src="/lovable-uploads/coach-taylor.jpg"
               alt="Coach Taylor Gohn"
-              className="w-full h-[420px] md:h-[520px] object-cover object-center"
+              className="w-full h-[420px] md:h-[520px] object-cover object-[50%_15%]"
               loading="lazy"
             />
           </div>
