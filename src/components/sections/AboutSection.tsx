@@ -32,16 +32,6 @@ const AboutSection = () => {
                 My own background comes from international and world-level competition in wrestling, strongman, and stone lifting, plus years of training alongside Olympic-level coaches. As a coach, I've worked with professional and elite athletes across ten different sports, and I've held multiple world records and world titles across strongman, wrestling, stone lifting, and powerlifting. That range — across disciplines and levels — is what shapes how I read an athlete and adapt a plan.
               </p>
             </div>
-
-            <div className="mt-8">
-              <Button
-                variant="default"
-                className="bg-[#FF1A1A] hover:bg-[#cc0000] text-white font-bold"
-                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-              >
-                Work With Me
-              </Button>
-            </div>
           </div>
         </div>
       </div>
