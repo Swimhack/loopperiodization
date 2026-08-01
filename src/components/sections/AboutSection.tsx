@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 
 const AboutSection = () => {
   return (
-    <section id="about" className="pt-16 md:pt-20 pb-20 md:pb-28">
+    <section id="about" className="pt-16 md:pt-20 pb-12 md:pb-16">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
           <div className="bg-[#1A1A1A] rounded-lg overflow-hidden flex items-center justify-center">
@@ -32,13 +32,6 @@ const AboutSection = () => {
               <p>
                 My own background comes from international and world-level competition in wrestling, strongman, and stone lifting, plus years of training alongside Olympic-level coaches. As a coach, I've worked with professional and elite athletes across ten different sports, and I've held multiple world records and world titles across strongman, wrestling, stone lifting, and powerlifting. That range — across disciplines and levels — is what shapes how I read an athlete and adapt a plan.
               </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3 mt-8">
-              <span className="bg-[#1A1A1A] px-3 py-1 rounded-full text-sm">Performance Coaching</span>
-              <span className="bg-[#1A1A1A] px-3 py-1 rounded-full text-sm">Sports Massage</span>
-              <span className="bg-[#1A1A1A] px-3 py-1 rounded-full text-sm">Competition Prep</span>
-              <span className="bg-[#1A1A1A] px-3 py-1 rounded-full text-sm">Mobility & Recovery</span>
             </div>
 
             <div className="mt-8">
