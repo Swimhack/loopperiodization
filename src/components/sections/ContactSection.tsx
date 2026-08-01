@@ -1,25 +1,50 @@
-
 import React from 'react';
+import { Instagram, Mail, Calendar } from 'lucide-react';
 import ContactForm from '@/components/ContactForm';
 
 const ContactSection = () => {
   return (
     <section id="contact" className="py-20 bg-[#1A1A1A]">
       <div className="container mx-auto px-4">
-        <h2 className="font-oswald font-bold uppercase text-3xl md:text-4xl text-center mb-10">READY TO <span className="text-[#FF1A1A]">ELEVATE YOUR GAME?</span></h2>
-        <div className="grid md:grid-cols-2 gap-8">
+        <h2 className="font-oswald font-bold uppercase text-3xl md:text-4xl text-center mb-4">
+          Let's <span className="text-[#FF1A1A]">Talk</span>
+        </h2>
+        <p className="text-[#CFCFCF] text-center max-w-2xl mx-auto mb-10">
+          Coaching, massage, or a one-off consultation — send a message or reach me directly and we'll get something on the calendar.
+        </p>
+        <div className="grid md:grid-cols-2 gap-8 items-start">
           <ContactForm />
-          <div className="h-full min-h-[400px] bg-gray-800 relative overflow-hidden">
-            <img 
-              src="https://images.unsplash.com/photo-1593079831268-3381b0db4a77?ixlib=rb-4.0.3&auto=format&fit=crop&q=80" 
-              alt="Training facility" 
-              className="w-full h-full object-cover" 
-              loading="lazy"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex flex-col justify-end p-6">
-              <h3 className="font-oswald text-xl mb-2 text-white">VISIT OUR FACILITY</h3>
-              <p className="text-[#FFFFFF]">123 Fitness Avenue, Strength City</p>
-              <p className="text-[#FFFFFF]">Open 5AM-10PM Daily</p>
+          <div className="space-y-4">
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-4 bg-[#0D0D0D] border border-white/10 rounded-lg p-6 hover:border-[#FF1A1A]/40 transition-colors"
+            >
+              <Instagram className="w-6 h-6 text-[#FF1A1A] shrink-0" />
+              <div>
+                <h3 className="font-oswald uppercase text-lg mb-1">Instagram</h3>
+                <p className="text-[#CFCFCF] text-sm">Fastest way to reach me. DM for availability and questions.</p>
+              </div>
+            </a>
+            <a
+              href="mailto:info@loopperiodization.com"
+              className="flex items-start gap-4 bg-[#0D0D0D] border border-white/10 rounded-lg p-6 hover:border-[#FF1A1A]/40 transition-colors"
+            >
+              <Mail className="w-6 h-6 text-[#FF1A1A] shrink-0" />
+              <div>
+                <h3 className="font-oswald uppercase text-lg mb-1">Email</h3>
+                <p className="text-[#CFCFCF] text-sm">info@loopperiodization.com</p>
+              </div>
+            </a>
+            <div className="flex items-start gap-4 bg-[#0D0D0D] border border-white/10 rounded-lg p-6">
+              <Calendar className="w-6 h-6 text-[#FF1A1A] shrink-0" />
+              <div>
+                <h3 className="font-oswald uppercase text-lg mb-1">Booking</h3>
+                <p className="text-[#CFCFCF] text-sm">
+                  Massage and consultation times are booked through my scheduling link — send your booking URL over and I'll wire it up here.
+                </p>
+              </div>
             </div>
           </div>
         </div>
