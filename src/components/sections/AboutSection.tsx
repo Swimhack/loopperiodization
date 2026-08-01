@@ -1,9 +1,8 @@
 import React from 'react';
-import { Button } from '@/components/ui/button';
 
 const AboutSection = () => {
   return (
-    <section id="about" className="pt-16 md:pt-20 pb-12 md:pb-16">
+    <section id="about" className="pt-16 md:pt-20 pb-0">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
           <div className="bg-[#1A1A1A] rounded-lg overflow-hidden flex items-center justify-center">
