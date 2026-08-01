@@ -24,22 +24,13 @@ const AboutSection = () => {
 
             <div className="space-y-5 text-[#CFCFCF]">
               <p>
-                I believe performance is for everyone — not just elite athletes, and not just one sport. Whether you are a powerlifter, a strongman, a martial artist, a runner, or someone trying to feel better in daily life, the same principles apply: move well, recover well, and build consistency over time.
+                I believe performance is for everyone — not just elite athletes, and not just one sport. Whether you're a powerlifter, strongman, martial artist, runner, or someone trying to feel better in daily life, the same principles apply: move well, recover well, and build consistency over time.
               </p>
               <p>
-                As a performance specialist and a licensed massage therapist, I work across the full picture. Coaching builds your capacity. Massage and tissue work protect it. Together, they keep you training, competing, and living without hitting the same walls over and over.
+                As a performance specialist, licensed massage therapist, and kinesiology practitioner, I work across the full picture: training, nutrition, recovery, and tissue work. Coaching builds your capacity. Nutrition and massage protect it. My massage background includes sports, deep tissue, and spa work — so you don't need to be an athlete to book a session.
               </p>
               <p>
-                That training background also sits alongside deep tissue and spa work, so you don't need to be an athlete to book a session.
-              </p>
-              <p>
-                My background comes from international and world-level competition in wrestling, strongman, and stone lifting, plus years of training alongside Olympic-level coaches. That experience taught me that the best results come from meeting people where they are, not forcing them into a template.
-              </p>
-              <p>
-                As a coach, I've worked with professional and elite athletes across ten different sports, and I've held multiple world records and world titles across strongman, wrestling, stone lifting, and powerlifting. That range — across disciplines and levels — is what shapes how I read an athlete and adapt a plan.
-              </p>
-              <p>
-                This work is guided by five values: equanimity, discernment, excellence, fairness, and gratitude. They shape how I coach, how I treat people, and how I approach every session.
+                My own background comes from international and world-level competition in wrestling, strongman, and stone lifting, plus years of training alongside Olympic-level coaches. As a coach, I've worked with professional and elite athletes across ten different sports, and I've held multiple world records and world titles across strongman, wrestling, stone lifting, and powerlifting. That range — across disciplines and levels — is what shapes how I read an athlete and adapt a plan.
               </p>
             </div>
 
