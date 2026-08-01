@@ -5,7 +5,7 @@ const AboutSection = () => {
     <section id="about" className="pt-16 md:pt-20 pb-0">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
-          <div className="bg-[#1A1A1A] rounded-lg overflow-hidden flex items-center justify-center">
+          <div className="pt-8 md:pt-10 bg-[#1A1A1A] rounded-lg overflow-hidden flex items-center justify-center">
             <img
               src="/lovable-uploads/coach-taylor.jpg"
               alt="Coach Taylor Gohn"
