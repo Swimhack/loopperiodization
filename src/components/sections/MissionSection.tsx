@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 const MissionSection = () => {
   return (
-    <section id="mission" className="py-20 bg-[#111111]">
+    <section id="mission" className="py-12 md:py-16 bg-[#111111]">
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="font-oswald font-bold uppercase text-3xl md:text-4xl mb-6">
