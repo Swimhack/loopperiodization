@@ -45,13 +45,17 @@ const Footer = () => {
           <div>
             <h3 className="font-oswald text-lg uppercase mb-4">Quick Links</h3>
             <ul className="space-y-2">
-              {['Home', 'About', 'Coaches', 'Programs', 'Contact'].map((item) => (
-                <li key={item}>
+              {[
+                { name: 'About', path: '/' },
+                { name: 'How I Can Help', path: '/#how-i-help' },
+                { name: 'Contact', path: '/contact' },
+              ].map((item) => (
+                <li key={item.name}>
                   <Link 
-                    to={item === 'Home' ? '/' : `#${item.toLowerCase()}`} 
+                    to={item.path} 
                     className="text-gray-400 hover:text-[#FF1A1A] transition-colors"
                   >
-                    {item}
+                    {item.name}
                   </Link>
                 </li>
               ))}
