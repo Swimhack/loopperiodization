@@ -1,9 +1,8 @@
 import React from 'react';
-import { Button } from '@/components/ui/button';
 
 const AboutSection = () => {
   return (
-    <section id="about" className="pt-16 md:pt-20 pb-12 md:pb-16">
+    <section id="about" className="pt-16 md:pt-20 pb-0">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
           <div className="bg-[#1A1A1A] rounded-lg overflow-hidden flex items-center justify-center">
@@ -32,16 +31,6 @@ const AboutSection = () => {
               <p>
                 My own background comes from international and world-level competition in wrestling, strongman, and stone lifting, plus years of training alongside Olympic-level coaches. As a coach, I've worked with professional and elite athletes across ten different sports, and I've held multiple world records and world titles across strongman, wrestling, stone lifting, and powerlifting. That range — across disciplines and levels — is what shapes how I read an athlete and adapt a plan.
               </p>
-            </div>
-
-            <div className="mt-8">
-              <Button
-                variant="default"
-                className="bg-[#FF1A1A] hover:bg-[#cc0000] text-white font-bold"
-                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-              >
-                Work With Me
-              </Button>
             </div>
           </div>
         </div>
