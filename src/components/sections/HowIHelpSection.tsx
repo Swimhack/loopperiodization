@@ -47,6 +47,20 @@ const HowIHelpSection = () => {
           ))}
         </div>
 
+        <div className="mt-12 max-w-4xl mx-auto">
+          <div className="bg-[#0D0D0D] rounded-lg overflow-hidden">
+            <img
+              src="/lovable-uploads/about-image.jpg"
+              alt="Coach Taylor Gohn working with a professional bodybuilder in the gym"
+              className="w-full h-[300px] md:h-[400px] object-cover object-[50%_30%]"
+              loading="lazy"
+            />
+          </div>
+          <p className="text-center text-[#CFCFCF] text-sm mt-3">
+            Working with a pro bodybuilder in the gym.
+          </p>
+        </div>
+
         <div className="text-center mt-12">
           <p className="text-[#CFCFCF] mb-5">
             Scheduling happens directly with me — reach out and we will find a time.
