@@ -10,11 +10,11 @@ const MissionSection = () => {
           <h2 className="font-oswald font-bold uppercase text-3xl md:text-4xl mb-6">
             MY <span className="text-[#FF1A1A]">MISSION</span>
           </h2>
-          <p className="text-[#CFCFCF] text-lg md:text-xl leading-relaxed mb-12">
+          <p className="text-[#CFCFCF] text-lg md:text-xl leading-relaxed mb-10">
             To help athletes of every level build lasting strength, resilience, and confidence through coaching, recovery, and education that meets them where they are and pushes them toward what they’re capable of.
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
             <Card className="bg-[#1A1A1A] border-[#333]">
               <CardContent className="p-6 text-center">
                 <Target className="w-10 h-10 text-[#FF1A1A] mx-auto mb-4" />
@@ -56,18 +56,15 @@ const MissionSection = () => {
             </Card>
           </div>
 
-          <div className="mt-12 max-w-4xl mx-auto">
+          <div className="max-w-md mx-auto">
             <div className="bg-[#1A1A1A] rounded-lg overflow-hidden">
               <img
                 src="/lovable-uploads/wrestling-coaching.jpg"
                 alt="Coach Taylor Gohn in the corner with a wrestler at a tournament"
-                className="w-full h-[300px] md:h-[400px] object-cover object-[50%_25%]"
+                className="w-full h-[280px] md:h-[360px] object-cover object-[50%_25%]"
                 loading="lazy"
               />
             </div>
-            <p className="text-center text-[#CFCFCF] text-sm mt-3">
-              In the corner at a wrestling tournament.
-            </p>
           </div>
         </div>
       </div>
