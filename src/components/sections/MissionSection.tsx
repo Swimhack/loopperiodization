@@ -55,6 +55,20 @@ const MissionSection = () => {
               </CardContent>
             </Card>
           </div>
+
+          <div className="mt-12 max-w-4xl mx-auto">
+            <div className="bg-[#1A1A1A] rounded-lg overflow-hidden">
+              <img
+                src="/lovable-uploads/wrestling-coaching.jpg"
+                alt="Coach Taylor Gohn in the corner with a wrestler at a tournament"
+                className="w-full h-[300px] md:h-[400px] object-cover object-[50%_25%]"
+                loading="lazy"
+              />
+            </div>
+            <p className="text-center text-[#CFCFCF] text-sm mt-3">
+              In the corner at a wrestling tournament.
+            </p>
+          </div>
         </div>
       </div>
     </section>
