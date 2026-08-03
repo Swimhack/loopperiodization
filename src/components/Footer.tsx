@@ -48,6 +48,7 @@ const Footer = () => {
               {[
                 { name: 'About', path: '/' },
                 { name: 'How I Can Help', path: '/#how-i-help' },
+                { name: 'Schedule', path: '/schedule' },
                 { name: 'Contact', path: '/contact' },
               ].map((item) => (
                 <li key={item.name}>
