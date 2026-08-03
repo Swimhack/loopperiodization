@@ -1,6 +1,7 @@
 import React from 'react';
 import HeaderSection from '@/components/sections/HeaderSection';
 import ScheduleSection from '@/components/sections/ScheduleSection';
+import Footer from '@/components/Footer';
 
 const Schedule = () => {
   return (
@@ -9,6 +10,7 @@ const Schedule = () => {
       <div className="pt-[90px]">
         <ScheduleSection />
       </div>
+      <Footer />
     </div>
   );
 };

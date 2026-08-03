@@ -1,6 +1,7 @@
 import React from 'react';
 import HeaderSection from '@/components/sections/HeaderSection';
 import ContactSection from '@/components/sections/ContactSection';
+import Footer from '@/components/Footer';
 
 const Contact = () => {
   return (
@@ -9,6 +10,7 @@ const Contact = () => {
       <div className="pt-[90px]">
         <ContactSection />
       </div>
+      <Footer />
     </div>
   );
 };
