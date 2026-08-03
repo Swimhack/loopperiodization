@@ -4,6 +4,7 @@ import AboutSection from '@/components/sections/AboutSection';
 import MissionSection from '@/components/sections/MissionSection';
 import ValuesSection from '@/components/sections/ValuesSection';
 import HowIHelpSection from '@/components/sections/HowIHelpSection';
+import Footer from '@/components/Footer';
 
 const About = () => {
   return (
@@ -15,6 +16,7 @@ const About = () => {
         <ValuesSection />
         <HowIHelpSection />
       </div>
+      <Footer />
     </div>
   );
 };

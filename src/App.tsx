@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import React from "react";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
+import Schedule from "./pages/Schedule";
 import NotFound from "./pages/NotFound";
 
 
@@ -33,6 +34,7 @@ const App = () => {
               <Route path="/massage" element={<Navigate to="/" replace />} />
               <Route path="/consultations" element={<Navigate to="/" replace />} />
               <Route path="/programs" element={<Navigate to="/" replace />} />
+              <Route path="/schedule" element={<Schedule />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="*" element={<NotFound />} />
 
