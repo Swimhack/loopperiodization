@@ -1,13 +1,23 @@
-
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { z } from 'zod';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1, { message: 'Please enter your name' }).max(100, { message: 'Name must be under 100 characters' }),
+  email: z.string().trim().email({ message: 'Please enter a valid email address' }).max(255, { message: 'Email must be under 255 characters' }),
+  goal: z.string().trim().max(200, { message: 'Goal must be under 200 characters' }),
+  message: z.string().trim().min(1, { message: 'Please include a message' }).max(2000, { message: 'Message must be under 2000 characters' }),
+});
 
 const ContactForm = () => {
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -16,30 +26,57 @@ const ContactForm = () => {
     message: ''
   });
 
+  // Pre-fill the goal when arriving from a "Book Now" button on the Schedule page.
+  useEffect(() => {
+    const service = searchParams.get('service');
+    if (service) {
+      setFormData(prev => (prev.goal ? prev : { ...prev, goal: service.slice(0, 200) }));
+    }
+  }, [searchParams]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Simulate form submission
-    setTimeout(() => {
-      console.log('Form submitted:', formData);
+
+    const parsed = contactSchema.safeParse(formData);
+    if (!parsed.success) {
       toast({
-        title: "Message sent!",
-        description: "We'll get back to you as soon as possible.",
+        title: 'Please check the form',
+        description: parsed.error.issues[0].message,
+        variant: 'destructive',
       });
-      setFormData({
-        name: '',
-        email: '',
-        goal: '',
-        message: ''
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    const { error } = await supabase.from('contact_submissions').insert({
+      name: parsed.data.name,
+      email: parsed.data.email,
+      goal: parsed.data.goal || null,
+      message: parsed.data.message,
+    });
+
+    setIsSubmitting(false);
+
+    if (error) {
+      toast({
+        title: "Message didn't send",
+        description: 'Something went wrong. Please try again, or email loopperiodization@gmail.com directly.',
+        variant: 'destructive',
       });
-      setIsSubmitting(false);
-    }, 1500);
+      return;
+    }
+
+    toast({
+      title: 'Message sent!',
+      description: "Thanks for reaching out — I'll get back to you soon.",
+    });
+    setFormData({ name: '', email: '', goal: '', message: '' });
   };
 
   return (
@@ -53,6 +90,7 @@ const ContactForm = () => {
             value={formData.name}
             onChange={handleChange}
             placeholder="Your name"
+            maxLength={100}
             className="border-[#CFCFCF] bg-transparent focus:border-[#FF1A1A] focus:ring-[#FF1A1A]"
             required
           />
@@ -67,6 +105,7 @@ const ContactForm = () => {
             value={formData.email}
             onChange={handleChange}
             placeholder="your.email@example.com"
+            maxLength={255}
             className="border-[#CFCFCF] bg-transparent focus:border-[#FF1A1A] focus:ring-[#FF1A1A]"
             required
           />
@@ -81,6 +120,7 @@ const ContactForm = () => {
           value={formData.goal}
           onChange={handleChange}
           placeholder="What do you want to achieve?"
+          maxLength={200}
           className="border-[#CFCFCF] bg-transparent focus:border-[#FF1A1A] focus:ring-[#FF1A1A]"
         />
       </div>
@@ -93,6 +133,7 @@ const ContactForm = () => {
           value={formData.message}
           onChange={handleChange}
           placeholder="Tell us more about your fitness goals and questions..."
+          maxLength={2000}
           className="border-[#CFCFCF] bg-transparent focus:border-[#FF1A1A] focus:ring-[#FF1A1A] min-h-[120px]"
           required
         />
