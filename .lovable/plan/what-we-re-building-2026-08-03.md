@@ -1,44 +1,32 @@
-Add a new Schedule page with three service cards, update navigation, and make booking links easy to swap later.
+Make the site's interactive pieces actually do something: real message delivery from the contact form, and booking buttons that don't lead to dead pages.
 
 ## What we're building
 
-- New `/schedule` route with a full page of service cards (Coaching, Massage Therapy, Consultations).
-- Each card shows the existing service description, a price-friendly "Book Now" CTA, and links to a configurable placeholder booking URL.
-- The page includes a heading, subtitle, and a contact/help section at the bottom.
-- "Schedule" is added to the hamburger dropdown menu and the footer quick links.
+1. **Working contact form**
+   - Enable Lovable Cloud (built-in backend) for this project.
+   - Store every submission in a `contact_submissions` table so nothing is lost.
+   - Send you an email notification for each new message at `loopperiodization@gmail.com`.
+   - Show real success/error feedback instead of the current fake 1.5s delay.
+   - Validate name, email, goal, and message before anything is saved.
 
-## Plan
+2. **Booking buttons that behave correctly**
+   - The three Book Now buttons currently point at made-up URLs (`booking.loopperiodization.com/...`) that would 404.
+   - Add a single "booking not live yet" switch in the existing booking config. While it's off, each button routes to the Contact page with the service pre-filled in the goal field ("Coaching", "Massage Therapy", "Consultations").
+   - When you paste your real Calendly/Square/Acuity links into that config and flip the switch, the buttons open the live booking pages in a new tab. No component changes needed.
 
-1. Create booking URL config
-   - Add `src/lib/booking.ts` with a `BOOKING_LINKS` object for Coaching, Massage, and Consultation placeholders.
-   - This keeps the future Calendly/Square/Acuity swap in one place.
+## Technical notes
 
-2. Create the Schedule section
-   - Add `src/components/sections/ScheduleSection.tsx`.
-   - Use the same card style as `HowIHelpSection` (dark cards, red accents, white/gray body text).
-   - Add a subtle hover lift/scale animation.
-   - Responsive grid: 1 column on mobile, 3 columns on desktop.
-   - Include a heading block: "Schedule an Appointment" / "Choose the service that best fits your goals and reserve your session online."
-   - At the bottom add a contact strip with email `loopperiodization@gmail.com` and the note: "Questions before booking? Reach out and I'll help you choose the right service."
-
-3. Create the Schedule page
-   - Add `src/pages/Schedule.tsx` following the same wrapper pattern as `About.tsx` and `Contact.tsx` (`HeaderSection` + `pt-[90px]` + section).
-
-4. Update routing
-   - In `src/App.tsx`, add `import Schedule from "./pages/Schedule";` and a `<Route path="/schedule" element={<Schedule />} />` route.
-
-5. Update navigation
-   - In `src/components/sections/HeaderSection.tsx`, add `{ name: 'Schedule', path: '/schedule' }` to `navItems` between About and Contact.
-   - In `src/components/Footer.tsx`, add a "Schedule" link to the quick links list.
-
-6. Verify
-   - Run the build and check the preview for responsive layout, hover states, and navigation.
+- `supabase--enable` to provision the backend.
+- Migration: `contact_submissions` (id, name, email, goal, message, created_at) with grants + RLS — public `INSERT` allowed for `anon`, no public `SELECT`, so submissions can be written by visitors but not read by them.
+- Edge function `send-contact-message`: zod-style validation, insert row, then send the notification email.
+- Email delivery needs a provider key (Resend API key) stored as a secret. If you'd rather skip email for now, the form still saves every submission to the database and I'll surface them for you later.
+- `src/lib/booking.ts` gains `BOOKING_ENABLED` plus a `getBookingHref(service)` helper; `ScheduleSection.tsx` uses that helper and renders a `Link` (internal) or `<a target="_blank">` (external) accordingly.
+- `ContactForm.tsx` switches to a real async submit calling the edge function, with disabled state and error toast.
 
 ## Files to change
 
-- `src/lib/booking.ts` (new)
-- `src/components/sections/ScheduleSection.tsx` (new)
-- `src/pages/Schedule.tsx` (new)
-- `src/App.tsx`
-- `src/components/sections/HeaderSection.tsx`
-- `src/components/Footer.tsx`
+- `src/lib/booking.ts`
+- `src/components/sections/ScheduleSection.tsx`
+- `src/components/ContactForm.tsx`
+- `supabase/functions/send-contact-message/index.ts` (new)
+- One database migration
