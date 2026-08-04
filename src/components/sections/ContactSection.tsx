@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Instagram, Mail, Calendar } from 'lucide-react';
 import ContactForm from '@/components/ContactForm';
 
@@ -42,7 +43,11 @@ const ContactSection = () => {
               <div>
                 <h3 className="font-oswald uppercase text-lg mb-1">Booking</h3>
                 <p className="text-[#CFCFCF] text-sm">
-                  Massage and consultation times are booked through my scheduling link — send your booking URL over and I'll wire it up here.
+                  Coaching, massage, and consultation times are booked online.{' '}
+                  <Link to="/schedule" className="text-[#FF1A1A] hover:underline">
+                    Schedule an appointment
+                  </Link>
+                  .
                 </p>
               </div>
             </div>
