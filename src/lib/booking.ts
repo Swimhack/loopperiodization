@@ -4,12 +4,14 @@
  * To go live: paste your real booking URLs below (Calendly, Square Appointments,
  * Acuity, etc.) and set BOOKING_ENABLED to true. Nothing else needs to change.
  */
-export const BOOKING_ENABLED = false;
+export const BOOKING_ENABLED = true;
+
+const SETMORE_URL = "https://taylor154z.setmore.com";
 
 export const BOOKING_LINKS = {
-  coaching: "",
-  massage: "",
-  consultation: "",
+  coaching: SETMORE_URL,
+  massage: SETMORE_URL,
+  consultation: SETMORE_URL,
 } as const;
 
 export type BookingService = keyof typeof BOOKING_LINKS;
