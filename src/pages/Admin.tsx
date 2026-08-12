@@ -221,7 +221,7 @@ export default function Admin() {
       setDraft(cloneContent(selected.draft_content));
       void loadRevisions(selected.id);
     }
-  }, [selected?.id, loadRevisions]);
+  }, [selected, loadRevisions]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -245,28 +245,37 @@ export default function Admin() {
     previewRef.current?.contentWindow?.postMessage({ type: 'cms:refresh' }, window.location.origin);
   }
 
-  async function saveDraft() {
-    if (!selected) return;
-    setBusy('save');
+  async function persistDraft(showSuccess: boolean): Promise<boolean> {
+    if (!selected) return false;
     setError('');
     const { error: updateError } = await supabase
       .from('cms_documents')
       .update({ draft_content: draft as Json })
       .eq('id', selected.id);
-    setBusy('');
     if (updateError) {
       setError(updateError.message);
-      return;
+      return false;
     }
     await loadDocuments(selected.key);
     refreshPreview();
-    showNotice('Draft saved');
+    if (showSuccess) showNotice('Draft saved');
+    return true;
+  }
+
+  async function saveDraft() {
+    setBusy('save');
+    await persistDraft(true);
+    setBusy('');
   }
 
   async function publish() {
     if (!selected) return;
     setBusy('publish');
-    await saveDraft();
+    const saved = await persistDraft(false);
+    if (!saved) {
+      setBusy('');
+      return;
+    }
     const { error: publishError } = await supabase.rpc('publish_cms_document', {
       document_key: selected.key,
       revision_note: `Published from /admin`,

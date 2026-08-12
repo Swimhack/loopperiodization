@@ -56,6 +56,21 @@ create table public.cms_revisions (
 create index cms_revisions_document_created_idx
   on public.cms_revisions (document_id, created_at desc);
 
+-- Expose only published columns to the public API. Row-level security cannot
+-- hide draft_content from a SELECT on cms_documents, so anonymous users never
+-- receive direct table access.
+create view public.cms_published_documents
+with (security_barrier = true)
+as
+select
+  key,
+  title,
+  description,
+  published_content,
+  version,
+  published_at
+from public.cms_documents;
+
 create or replace function public.touch_cms_document()
 returns trigger
 language plpgsql
@@ -163,10 +178,6 @@ create policy "Admins can read their CMS access"
   on public.cms_admins for select to authenticated
   using (public.is_cms_admin());
 
-create policy "Published CMS documents are public"
-  on public.cms_documents for select to anon
-  using (true);
-
 create policy "Admins can read CMS documents including drafts"
   on public.cms_documents for select to authenticated
   using (public.is_cms_admin());
@@ -180,10 +191,11 @@ create policy "Admins can read CMS revisions"
   on public.cms_revisions for select to authenticated
   using (public.is_cms_admin());
 
-grant select on public.cms_documents to anon;
 grant select, update on public.cms_documents to authenticated;
 grant select on public.cms_revisions to authenticated;
 grant select on public.cms_admins to authenticated;
+revoke all on public.cms_published_documents from public;
+grant select on public.cms_published_documents to anon, authenticated;
 
 -- Public media bucket. Upload/delete is admin-only.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -263,8 +275,8 @@ values
   'schedule',
   'Schedule',
   'Schedule page copy and booking destinations.',
-  '{"eyebrow":"Book Online","heading":"Schedule An Appointment","intro":"Choose the service that best fits your goals and reserve your session online.","items":[{"key":"coaching","icon":"dumbbell","title":"Coaching","body":"Individualized training and nutrition programming built on kinesiology and applied anatomy — periodized for your sport, your schedule, and your recovery capacity. Strength, hypertrophy, conditioning, weight class management, or general health.","cta":"Book Coaching Session","bookingUrl":"https://taylor154z.setmore.com"},{"key":"massage","icon":"hand-heart","title":"Massage Therapy","body":"Licensed massage therapy with a working knowledge of functional anatomy — sports massage, deep tissue, and spa work. Used to restore tissue quality, manage load, and keep you training without interruption. You do not need to be an athlete.","cta":"Book Massage","bookingUrl":"https://taylor154z.setmore.com"},{"key":"consultation","icon":"message-square","title":"Consultations","body":"A single session to audit your training, nutrition, and recovery, then map out what to change first. Ideal if you already have a program or coach and want an expert set of eyes on the whole system.","cta":"Book Consultation","bookingUrl":"https://taylor154z.setmore.com"}],"questionsHeading":"Questions Before Booking?","questionsBody":"Reach out and I''ll help you choose the right service.","questionsEmail":"loopperiodization@gmail.com"}'::jsonb,
-  '{"eyebrow":"Book Online","heading":"Schedule An Appointment","intro":"Choose the service that best fits your goals and reserve your session online.","items":[{"key":"coaching","icon":"dumbbell","title":"Coaching","body":"Individualized training and nutrition programming built on kinesiology and applied anatomy — periodized for your sport, your schedule, and your recovery capacity. Strength, hypertrophy, conditioning, weight class management, or general health.","cta":"Book Coaching Session","bookingUrl":"https://taylor154z.setmore.com"},{"key":"massage","icon":"hand-heart","title":"Massage Therapy","body":"Licensed massage therapy with a working knowledge of functional anatomy — sports massage, deep tissue, and spa work. Used to restore tissue quality, manage load, and keep you training without interruption. You do not need to be an athlete.","cta":"Book Massage","bookingUrl":"https://taylor154z.setmore.com"},{"key":"consultation","icon":"message-square","title":"Consultations","body":"A single session to audit your training, nutrition, and recovery, then map out what to change first. Ideal if you already have a program or coach and want an expert set of eyes on the whole system.","cta":"Book Consultation","bookingUrl":"https://taylor154z.setmore.com"}],"questionsHeading":"Questions Before Booking?","questionsBody":"Reach out and I''ll help you choose the right service.","questionsEmail":"loopperiodization@gmail.com"}'::jsonb
+  '{"eyebrow":"Book Online","heading":"Schedule An Appointment","intro":"Choose the service that best fits your goals and reserve your session online.","items":[{"key":"coaching","cta":"Book Coaching Session","bookingUrl":"https://taylor154z.setmore.com"},{"key":"massage","cta":"Book Massage","bookingUrl":"https://taylor154z.setmore.com"},{"key":"consultation","cta":"Book Consultation","bookingUrl":"https://taylor154z.setmore.com"}],"questionsHeading":"Questions Before Booking?","questionsBody":"Reach out and I''ll help you choose the right service.","questionsEmail":"loopperiodization@gmail.com"}'::jsonb,
+  '{"eyebrow":"Book Online","heading":"Schedule An Appointment","intro":"Choose the service that best fits your goals and reserve your session online.","items":[{"key":"coaching","cta":"Book Coaching Session","bookingUrl":"https://taylor154z.setmore.com"},{"key":"massage","cta":"Book Massage","bookingUrl":"https://taylor154z.setmore.com"},{"key":"consultation","cta":"Book Consultation","bookingUrl":"https://taylor154z.setmore.com"}],"questionsHeading":"Questions Before Booking?","questionsBody":"Reach out and I''ll help you choose the right service.","questionsEmail":"loopperiodization@gmail.com"}'::jsonb
 ),
 (
   'contact',
@@ -277,8 +289,8 @@ values
   'footer',
   'Footer',
   'Footer description, links, contact details, and legal links.',
-  '{"description":"Elite coaching and periodized training programs designed to maximize your performance and help you achieve your fitness goals.","socialLinks":[{"network":"facebook","label":"Facebook","href":""},{"network":"instagram","label":"Instagram","href":""},{"network":"twitter","label":"Twitter","href":""},{"network":"linkedin","label":"LinkedIn","href":""}],"quickLinks":[{"label":"About","href":"/"},{"label":"How I Can Help","href":"/#how-i-help"},{"label":"Schedule","href":"/schedule"},{"label":"Contact","href":"/contact"}],"addressLines":["123 Fitness Avenue","Strength City, SC 10001","info@loopperiodization.com","(123) 456-7890"],"copyright":"LoopPeriodization.com. All rights reserved.","legalLinks":[{"label":"Privacy Policy","href":""},{"label":"Terms of Service","href":""}]}'::jsonb,
-  '{"description":"Elite coaching and periodized training programs designed to maximize your performance and help you achieve your fitness goals.","socialLinks":[{"network":"facebook","label":"Facebook","href":""},{"network":"instagram","label":"Instagram","href":""},{"network":"twitter","label":"Twitter","href":""},{"network":"linkedin","label":"LinkedIn","href":""}],"quickLinks":[{"label":"About","href":"/"},{"label":"How I Can Help","href":"/#how-i-help"},{"label":"Schedule","href":"/schedule"},{"label":"Contact","href":"/contact"}],"addressLines":["123 Fitness Avenue","Strength City, SC 10001","info@loopperiodization.com","(123) 456-7890"],"copyright":"LoopPeriodization.com. All rights reserved.","legalLinks":[{"label":"Privacy Policy","href":""},{"label":"Terms of Service","href":""}]}'::jsonb
+  '{"description":"Elite coaching and periodized training programs designed to maximize your performance and help you achieve your fitness goals.","socialLinks":[{"network":"facebook","label":"Facebook","href":""},{"network":"instagram","label":"Instagram","href":""},{"network":"twitter","label":"Twitter","href":""},{"network":"linkedin","label":"LinkedIn","href":""}],"quickLinks":[{"label":"About","href":"/"},{"label":"How I Can Help","href":"/#how-i-help"},{"label":"Schedule","href":"/schedule"},{"label":"Contact","href":"/contact"}],"addressLines":["123 Fitness Avenue","Strength City, SC 10001","info@loopperiodization.com","(123) 456-7890"],"copyright":"LoopPeriodization.com. All rights reserved.","attributionLabel":"Strickland Technology","attributionUrl":"https://stricklandtechnology.net","legalLinks":[{"label":"Privacy Policy","href":""},{"label":"Terms of Service","href":""}]}'::jsonb,
+  '{"description":"Elite coaching and periodized training programs designed to maximize your performance and help you achieve your fitness goals.","socialLinks":[{"network":"facebook","label":"Facebook","href":""},{"network":"instagram","label":"Instagram","href":""},{"network":"twitter","label":"Twitter","href":""},{"network":"linkedin","label":"LinkedIn","href":""}],"quickLinks":[{"label":"About","href":"/"},{"label":"How I Can Help","href":"/#how-i-help"},{"label":"Schedule","href":"/schedule"},{"label":"Contact","href":"/contact"}],"addressLines":["123 Fitness Avenue","Strength City, SC 10001","info@loopperiodization.com","(123) 456-7890"],"copyright":"LoopPeriodization.com. All rights reserved.","attributionLabel":"Strickland Technology","attributionUrl":"https://stricklandtechnology.net","legalLinks":[{"label":"Privacy Policy","href":""},{"label":"Terms of Service","href":""}]}'::jsonb
 )
 on conflict (key) do update set
   title = excluded.title,

@@ -44,9 +44,10 @@ export function ContentProvider({ children, draft = false }: ContentProviderProp
   const refresh = useCallback(async () => {
     setLoading(true);
     const field = draft ? 'draft_content' : 'published_content';
-    const { data, error } = await supabase
-      .from('cms_documents')
-      .select(`key,${field}`);
+    const query = draft
+      ? supabase.from('cms_documents').select('key,draft_content')
+      : supabase.from('cms_published_documents').select('key,published_content');
+    const { data, error } = await query;
 
     if (!error && data) {
       const next: ContentMap = { ...DEFAULT_CONTENT };

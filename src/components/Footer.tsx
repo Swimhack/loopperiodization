@@ -15,6 +15,8 @@ const Footer = () => {
     quickLinks: Array<{ label: string; href: string }>;
     addressLines: string[];
     copyright: string;
+    attributionLabel: string;
+    attributionUrl: string;
     legalLinks: Array<{ label: string; href: string }>;
   }>('footer');
 
@@ -79,6 +81,12 @@ const Footer = () => {
         <div className="mt-12 pt-4 border-t border-[#CFCFCF]/30 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-500 text-sm mb-4 md:mb-0">
             &copy; {new Date().getFullYear()} {content.copyright}
+            <span className="block mt-1">
+              Website by{' '}
+              <a href={content.attributionUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF1A1A] transition-colors">
+                {content.attributionLabel}
+              </a>.
+            </span>
           </p>
           <div className="flex space-x-6 text-sm text-gray-500">
             {content.legalLinks.filter(link => link.href).map(link => (

@@ -135,7 +135,17 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      cms_published_documents: {
+        Row: {
+          description: string | null
+          key: string | null
+          published_at: string | null
+          published_content: Json | null
+          title: string | null
+          version: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       is_cms_admin: {

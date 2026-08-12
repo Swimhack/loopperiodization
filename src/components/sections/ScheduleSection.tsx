@@ -13,11 +13,14 @@ const ScheduleSection = () => {
     eyebrow: string;
     heading: string;
     intro: string;
-    items: Array<{ key: string; icon: keyof typeof icons; title: string; body: string; cta: string; bookingUrl: string }>;
+    items: Array<{ key: string; cta: string; bookingUrl: string }>;
     questionsHeading: string;
     questionsBody: string;
     questionsEmail: string;
   }>('schedule');
+  const services = useContent<{
+    items: Array<{ key: string; icon: keyof typeof icons; title: string; body: string }>;
+  }>('services');
 
   return (
     <section id="schedule" data-cms-section="schedule" className="py-16 md:py-20 bg-[#1A1A1A]">
@@ -34,7 +37,8 @@ const ScheduleSection = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {content.items.map((service, index) => {
-            const Icon = icons[service.icon] ?? Dumbbell;
+            const details = services.items.find(item => item.key === service.key) ?? services.items[index];
+            const Icon = icons[details?.icon] ?? Dumbbell;
             const external = /^https?:\/\//.test(service.bookingUrl);
             return (
               <div
@@ -42,8 +46,8 @@ const ScheduleSection = () => {
                 className="bg-[#0D0D0D] border border-white/10 rounded-lg p-6 flex flex-col transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#FF1A1A]/30"
               >
                 <Icon className="w-8 h-8 text-[#FF1A1A] mb-4" />
-                <h2 {...cmsField('schedule', `items.${index}.title`)} className="font-oswald font-bold uppercase text-xl mb-3">{service.title}</h2>
-                <p {...cmsField('schedule', `items.${index}.body`)} className="text-[#CFCFCF] text-sm leading-relaxed flex-grow">{service.body}</p>
+                <h2 {...cmsField('services', `items.${index}.title`)} className="font-oswald font-bold uppercase text-xl mb-3">{details?.title}</h2>
+                <p {...cmsField('services', `items.${index}.body`)} className="text-[#CFCFCF] text-sm leading-relaxed flex-grow">{details?.body}</p>
                 {external ? (
                   <a
                     href={service.bookingUrl}
@@ -54,7 +58,7 @@ const ScheduleSection = () => {
                     {service.cta}
                   </a>
                 ) : (
-                  <Link to={service.bookingUrl || `/contact?service=${encodeURIComponent(service.title)}`} className={buttonClasses}>
+                  <Link to={service.bookingUrl || `/contact?service=${encodeURIComponent(details?.title ?? service.key)}`} className={buttonClasses}>
                     {service.cta}
                   </Link>
                 )}

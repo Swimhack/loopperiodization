@@ -115,9 +115,9 @@ export const DEFAULT_DOCUMENTS: CmsDocumentDefinition[] = [
       heading: 'Schedule An Appointment',
       intro: 'Choose the service that best fits your goals and reserve your session online.',
       items: [
-        { key: 'coaching', icon: 'dumbbell', title: 'Coaching', body: 'Individualized training and nutrition programming built on kinesiology and applied anatomy — periodized for your sport, your schedule, and your recovery capacity. Strength, hypertrophy, conditioning, weight class management, or general health.', cta: 'Book Coaching Session', bookingUrl: 'https://taylor154z.setmore.com' },
-        { key: 'massage', icon: 'hand-heart', title: 'Massage Therapy', body: 'Licensed massage therapy with a working knowledge of functional anatomy — sports massage, deep tissue, and spa work. Used to restore tissue quality, manage load, and keep you training without interruption. You do not need to be an athlete.', cta: 'Book Massage', bookingUrl: 'https://taylor154z.setmore.com' },
-        { key: 'consultation', icon: 'message-square', title: 'Consultations', body: 'A single session to audit your training, nutrition, and recovery, then map out what to change first. Ideal if you already have a program or coach and want an expert set of eyes on the whole system.', cta: 'Book Consultation', bookingUrl: 'https://taylor154z.setmore.com' },
+        { key: 'coaching', cta: 'Book Coaching Session', bookingUrl: 'https://taylor154z.setmore.com' },
+        { key: 'massage', cta: 'Book Massage', bookingUrl: 'https://taylor154z.setmore.com' },
+        { key: 'consultation', cta: 'Book Consultation', bookingUrl: 'https://taylor154z.setmore.com' },
       ],
       questionsHeading: 'Questions Before Booking?',
       questionsBody: "Reach out and I'll help you choose the right service.",
@@ -161,6 +161,8 @@ export const DEFAULT_DOCUMENTS: CmsDocumentDefinition[] = [
       ],
       addressLines: ['123 Fitness Avenue', 'Strength City, SC 10001', 'info@loopperiodization.com', '(123) 456-7890'],
       copyright: 'LoopPeriodization.com. All rights reserved.',
+      attributionLabel: 'Strickland Technology',
+      attributionUrl: 'https://stricklandtechnology.net',
       legalLinks: [
         { label: 'Privacy Policy', href: '' },
         { label: 'Terms of Service', href: '' },
