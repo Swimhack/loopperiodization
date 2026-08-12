@@ -1,73 +1,41 @@
-# Welcome to your Lovable project
+# LoopPeriodization
 
-## Project info
+The public website and first-party content management system for
+[loopperiodization.com](https://loopperiodization.com).
 
-**URL**: https://lovable.dev/projects/cb6fc37c-f04a-4c5c-a2f1-befe668794f1
-
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/cb6fc37c-f04a-4c5c-a2f1-befe668794f1) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Local development
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The Vite development server listens on `127.0.0.1:8080`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Content management
 
-**Use GitHub Codespaces**
+The administrator interface is available at `/admin`. Published content is
+public; drafts, revisions, media uploads, and publishing are protected by
+Supabase authentication and a database-backed administrator allowlist.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Apply the migrations in `supabase/migrations` before using the CMS:
 
-## What technologies are used for this project?
+```sh
+npx supabase db push
+```
 
-This project is built with:
+The checked-in default content is rendered whenever Supabase is unavailable, so
+a database outage or an unapplied migration cannot blank the public site.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Commands
 
-## How can I deploy this project?
+```sh
+npm run dev        # local development
+npm run build      # production build
+npm run lint       # ESLint
+npm test           # unit and schema tests
+```
 
-Simply open [Lovable](https://lovable.dev/projects/cb6fc37c-f04a-4c5c-a2f1-befe668794f1) and click on Share -> Publish.
+## Stack
 
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Vite, React, TypeScript, Tailwind CSS, shadcn/ui, and Supabase.

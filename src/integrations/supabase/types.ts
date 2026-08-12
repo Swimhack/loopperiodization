@@ -14,6 +14,98 @@ export type Database = {
   }
   public: {
     Tables: {
+      cms_admins: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
+      cms_documents: {
+        Row: {
+          description: string
+          draft_content: Json
+          id: string
+          key: string
+          published_at: string
+          published_content: Json
+          title: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        Insert: {
+          description?: string
+          draft_content?: Json
+          id?: string
+          key: string
+          published_at?: string
+          published_content?: Json
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          description?: string
+          draft_content?: Json
+          id?: string
+          key?: string
+          published_at?: string
+          published_content?: Json
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: []
+      }
+      cms_revisions: {
+        Row: {
+          content: Json
+          created_at: string
+          created_by: string | null
+          document_id: string
+          id: string
+          note: string
+          version: number
+        }
+        Insert: {
+          content: Json
+          created_at?: string
+          created_by?: string | null
+          document_id: string
+          id?: string
+          note?: string
+          version: number
+        }
+        Update: {
+          content?: Json
+          created_at?: string
+          created_by?: string | null
+          document_id?: string
+          id?: string
+          note?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cms_revisions_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "cms_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_submissions: {
         Row: {
           created_at: string
@@ -46,7 +138,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_cms_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      publish_cms_document: {
+        Args: {
+          document_key: string
+          revision_note?: string
+        }
+        Returns: Database["public"]["Tables"]["cms_documents"]["Row"]
+      }
+      restore_cms_revision: {
+        Args: {
+          revision_id: string
+        }
+        Returns: Database["public"]["Tables"]["cms_documents"]["Row"]
+      }
     }
     Enums: {
       [_ in never]: never

@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '@/components/Logo';
+import { useContent } from '@/content/cms';
 
 const HeaderSection = () => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const content = useContent<{ navigation: Array<{ label: string; href: string }> }>('site');
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -23,13 +25,6 @@ const HeaderSection = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [menuOpen]);
-
-  const navItems = [
-    { name: 'About', path: '/' },
-    { name: 'Schedule', path: '/schedule' },
-    { name: 'Contact', path: '/contact' },
-  ];
-
 
   return (
     <header className={`fixed top-0 left-0 w-full h-[90px] z-50 transition-all duration-300 ${scrolled ? 'bg-background-dark shadow-lg' : 'bg-transparent'}`}>
@@ -52,14 +47,14 @@ const HeaderSection = () => {
           {menuOpen && (
             <nav className="absolute right-0 mt-2 w-64 bg-background-dark shadow-lg rounded-md border border-white/10 animate-fade-in overflow-hidden">
               <ul className="flex flex-col py-2">
-                {navItems.map((item) => (
-                  <li key={item.name}>
+                {content.navigation.map((item) => (
+                  <li key={`${item.label}-${item.href}`}>
                     <Link
-                      to={item.path}
+                      to={item.href}
                       className="block px-6 py-3 font-bold uppercase tracking-wider text-white hover:bg-[#FF1A1A]/10 hover:text-[#FF1A1A] transition-colors"
                       onClick={() => setMenuOpen(false)}
                     >
-                      {item.name}
+                      {item.label}
                     </Link>
                   </li>
                 ))}

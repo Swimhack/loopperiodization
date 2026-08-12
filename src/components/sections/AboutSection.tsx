@@ -1,36 +1,41 @@
 import React from 'react';
+import { cmsField, useContent } from '@/content/cms';
 
 const AboutSection = () => {
+  const content = useContent<{
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    imageUrl: string;
+    imageAlt: string;
+    paragraphs: string[];
+  }>('about');
+
   return (
-    <section id="about" className="pt-16 md:pt-20 pb-0">
+    <section id="about" data-cms-section="about" className="pt-16 md:pt-20 pb-0">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
           <div className="pt-8 md:pt-10 bg-[#1A1A1A] rounded-lg overflow-hidden flex items-center justify-center">
             <img
-              src="/lovable-uploads/coach-taylor.jpg"
-              alt="Coach Taylor Gohn"
+              src={content.imageUrl}
+              alt={content.imageAlt}
+              {...cmsField('about', 'imageUrl')}
               className="w-full h-[420px] md:h-[520px] object-cover object-[50%_15%]"
               loading="lazy"
             />
           </div>
 
           <div className="flex flex-col justify-center">
-            <p className="text-[#FF1A1A] font-bold uppercase tracking-wider mb-2">About</p>
-            <h2 className="font-oswald font-bold uppercase text-3xl md:text-4xl lg:text-5xl mb-6">
-              Performance & Recovery<br />
-              for <span className="text-[#FF1A1A]">Every Body</span>
+            <p {...cmsField('about', 'eyebrow')} className="text-[#FF1A1A] font-bold uppercase tracking-wider mb-2">{content.eyebrow}</p>
+            <h2 {...cmsField('about', 'heading')} className="font-oswald font-bold uppercase text-3xl md:text-4xl lg:text-5xl mb-6">
+              {content.heading}<br />
+              for <span {...cmsField('about', 'headingAccent')} className="text-[#FF1A1A]">{content.headingAccent}</span>
             </h2>
 
             <div className="space-y-5 text-[#CFCFCF]">
-              <p>
-                I believe performance is for everyone — not just elite athletes, and not just one sport. Whether you're a powerlifter, strongman, martial artist, runner, or someone trying to feel better in daily life, the same principles apply: move well, recover well, and build consistency over time.
-              </p>
-              <p>
-                As a performance specialist, licensed massage therapist, and kinesiology practitioner with formal training in anatomy and nutrition, I work across the full picture: programming, fueling, recovery, and hands-on tissue work. Coaching builds your capacity. Nutrition and massage protect it. My massage background includes sports, deep tissue, and spa work — so you don't need to be an athlete to book a session.
-              </p>
-              <p>
-                My own background comes from international and world-level competition in wrestling, strongman, and stone lifting, plus years of training alongside Olympic-level coaches. As a coach, I've worked with professional and elite athletes across ten different sports, and I've held multiple world records and world titles across strongman, wrestling, stone lifting, and powerlifting. That range — across disciplines and levels — is what shapes how I read an athlete and adapt a plan.
-              </p>
+              {content.paragraphs.map((paragraph, index) => (
+                <p key={index} {...cmsField('about', `paragraphs.${index}`)}>{paragraph}</p>
+              ))}
             </div>
           </div>
         </div>
