@@ -39,7 +39,7 @@ const ValuesSection = () => {
                       </div>
                     </div>
                   </div>
-                  {index < values.length - 1 && (
+                  {index < content.items.length - 1 && (
                     <ArrowDown className="w-5 h-5 text-[#FF1A1A]/60 my-2 ml-4" />
                   )}
                 </React.Fragment>

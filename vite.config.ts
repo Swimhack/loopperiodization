@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { strixTagger } from "./build/strix-tagger";
+import { strixTagger } from "./build/strix-tagger.ts";
 
 export default defineConfig(({ command }) => {
   const development = command === "serve";
@@ -14,12 +14,12 @@ export default defineConfig(({ command }) => {
     // Source annotations are useful to the editor in development, but never
     // increase or expose metadata in the public production bundle.
     plugins: [
-      development && strixTagger({ root: __dirname }),
+      development && strixTagger({ root: import.meta.dirname }),
       react(),
     ].filter(Boolean),
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src"),
+        "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
   };
