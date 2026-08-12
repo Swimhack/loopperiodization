@@ -191,7 +191,8 @@ create policy "Admins can read CMS revisions"
   on public.cms_revisions for select to authenticated
   using (public.is_cms_admin());
 
-grant select, update on public.cms_documents to authenticated;
+grant select on public.cms_documents to authenticated;
+grant update (draft_content) on public.cms_documents to authenticated;
 grant select on public.cms_revisions to authenticated;
 grant select on public.cms_admins to authenticated;
 revoke all on public.cms_published_documents from public;
@@ -204,7 +205,7 @@ values (
   'cms-media',
   true,
   10485760,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml']
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 )
 on conflict (id) do update set
   public = excluded.public,

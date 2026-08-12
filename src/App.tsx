@@ -22,6 +22,10 @@ const queryClient = new QueryClient({
   },
 });
 
+const withPublishedContent = (page: React.ReactNode) => (
+  <ContentProvider>{page}</ContentProvider>
+);
+
 const App = () => {
   return (
     <React.StrictMode>
@@ -30,21 +34,19 @@ const App = () => {
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <ContentProvider>
-              <Routes>
-                <Route path="/" element={<About />} />
-                <Route path="/about" element={<Navigate to="/" replace />} />
-                <Route path="/coaching" element={<Navigate to="/" replace />} />
-                <Route path="/massage" element={<Navigate to="/" replace />} />
-                <Route path="/consultations" element={<Navigate to="/" replace />} />
-                <Route path="/programs" element={<Navigate to="/" replace />} />
-                <Route path="/schedule" element={<Schedule />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="/admin/preview" element={<AdminPreview />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </ContentProvider>
+            <Routes>
+              <Route path="/" element={withPublishedContent(<About />)} />
+              <Route path="/about" element={<Navigate to="/" replace />} />
+              <Route path="/coaching" element={<Navigate to="/" replace />} />
+              <Route path="/massage" element={<Navigate to="/" replace />} />
+              <Route path="/consultations" element={<Navigate to="/" replace />} />
+              <Route path="/programs" element={<Navigate to="/" replace />} />
+              <Route path="/schedule" element={withPublishedContent(<Schedule />)} />
+              <Route path="/contact" element={withPublishedContent(<Contact />)} />
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/admin/preview" element={<AdminPreview />} />
+              <Route path="*" element={withPublishedContent(<NotFound />)} />
+            </Routes>
           </BrowserRouter>
         </TooltipProvider>
       </QueryClientProvider>
