@@ -8,10 +8,10 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Schedule from "./pages/Schedule";
 import NotFound from "./pages/NotFound";
-import Admin from "./pages/Admin";
-import AdminPreview from "./pages/AdminPreview";
 import { ContentProvider } from "./content/cms";
 
+const Admin = React.lazy(() => import("./pages/Admin"));
+const AdminPreview = React.lazy(() => import("./pages/AdminPreview"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,6 +24,10 @@ const queryClient = new QueryClient({
 
 const withPublishedContent = (page: React.ReactNode) => (
   <ContentProvider>{page}</ContentProvider>
+);
+
+const lazyPage = (page: React.ReactNode) => (
+  <React.Suspense fallback={<div className="min-h-screen bg-[#070b12]" />}>{page}</React.Suspense>
 );
 
 const App = () => {
@@ -43,8 +47,8 @@ const App = () => {
               <Route path="/programs" element={<Navigate to="/" replace />} />
               <Route path="/schedule" element={withPublishedContent(<Schedule />)} />
               <Route path="/contact" element={withPublishedContent(<Contact />)} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/admin/preview" element={<AdminPreview />} />
+              <Route path="/admin" element={lazyPage(<Admin />)} />
+              <Route path="/admin/preview" element={lazyPage(<AdminPreview />)} />
               <Route path="*" element={withPublishedContent(<NotFound />)} />
             </Routes>
           </BrowserRouter>

@@ -27,6 +27,9 @@ npx supabase db push
 The checked-in default content is rendered whenever Supabase is unavailable, so
 a database outage or an unapplied migration cannot blank the public site.
 
+See `docs/cms.md` for authentication, first deployment, AI editing, and rollback
+procedures.
+
 ## Commands
 
 ```sh
