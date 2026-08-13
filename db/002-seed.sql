@@ -1,239 +1,29 @@
--- LoopPeriodization CMS
--- Published content is public. Drafts, revisions, and writes are admin-only.
+-- LoopPeriodization CMS - seed content.
+--
+-- Applied as lp_owner after db/001-schema.sql. Re-runnable: document rows are
+-- upserted on key and the initial revision is inserted only when absent.
+--
+-- The document bodies are carried over verbatim from the Supabase migration,
+-- which generated them from src/content/default-content.ts.
+--
+-- cms_documents and cms_revisions force row-level security, which applies to
+-- the table owner as well. Seeding is an owner-level deployment step with no
+-- request identity, so FORCE is lifted for the duration of this transaction
+-- and restored before it commits. ALTER TABLE is transactional, so a failure
+-- anywhere below rolls the tables back to forced.
 
-create table public.cms_admins (
-  email text primary key check (email = lower(email)),
-  created_at timestamptz not null default now()
-);
+\set ON_ERROR_STOP on
+
+begin;
+
+set role lp_owner;
+
+alter table public.cms_documents no force row level security;
+alter table public.cms_revisions no force row level security;
 
 insert into public.cms_admins (email)
 values ('swimhack@gmail.com')
 on conflict do nothing;
-
-create or replace function public.is_cms_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select exists (
-    select 1
-    from public.cms_admins
-    where email = lower(coalesce(auth.jwt() ->> 'email', ''))
-  );
-$$;
-
-revoke all on function public.is_cms_admin() from public;
-grant execute on function public.is_cms_admin() to anon, authenticated;
-
-create table public.cms_documents (
-  id uuid primary key default gen_random_uuid(),
-  key text not null unique check (key ~ '^[a-z][a-z0-9_-]*$'),
-  title text not null check (char_length(title) between 1 and 120),
-  description text not null default '' check (char_length(description) <= 500),
-  published_content jsonb not null default '{}'::jsonb
-    check (jsonb_typeof(published_content) = 'object'),
-  draft_content jsonb not null default '{}'::jsonb
-    check (jsonb_typeof(draft_content) = 'object'),
-  version integer not null default 1 check (version > 0),
-  published_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  updated_by uuid references auth.users(id) on delete set null
-);
-
-create table public.cms_revisions (
-  id uuid primary key default gen_random_uuid(),
-  document_id uuid not null references public.cms_documents(id) on delete cascade,
-  version integer not null check (version > 0),
-  content jsonb not null check (jsonb_typeof(content) = 'object'),
-  note text not null default '' check (char_length(note) <= 500),
-  created_at timestamptz not null default now(),
-  created_by uuid references auth.users(id) on delete set null,
-  unique (document_id, version)
-);
-
-create index cms_revisions_document_created_idx
-  on public.cms_revisions (document_id, created_at desc);
-
--- Expose only published columns to the public API. Row-level security cannot
--- hide draft_content from a SELECT on cms_documents, so anonymous users never
--- receive direct table access.
-create view public.cms_published_documents
-with (security_barrier = true)
-as
-select
-  key,
-  title,
-  description,
-  published_content,
-  version,
-  published_at
-from public.cms_documents;
-
-create or replace function public.touch_cms_document()
-returns trigger
-language plpgsql
-security invoker
-set search_path = public
-as $$
-begin
-  new.updated_at = now();
-  new.updated_by = auth.uid();
-  return new;
-end;
-$$;
-
-create trigger cms_documents_touch
-before update on public.cms_documents
-for each row execute function public.touch_cms_document();
-
-create or replace function public.publish_cms_document(
-  document_key text,
-  revision_note text default ''
-)
-returns public.cms_documents
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  next_document public.cms_documents;
-begin
-  if not public.is_cms_admin() then
-    raise exception 'CMS administrator access required' using errcode = '42501';
-  end if;
-
-  update public.cms_documents
-  set
-    published_content = draft_content,
-    version = version + 1,
-    published_at = now()
-  where key = document_key
-  returning * into next_document;
-
-  if next_document.id is null then
-    raise exception 'Unknown CMS document: %', document_key using errcode = 'P0002';
-  end if;
-
-  insert into public.cms_revisions (
-    document_id,
-    version,
-    content,
-    note,
-    created_by
-  ) values (
-    next_document.id,
-    next_document.version,
-    next_document.published_content,
-    left(coalesce(revision_note, ''), 500),
-    auth.uid()
-  );
-
-  return next_document;
-end;
-$$;
-
-create or replace function public.restore_cms_revision(revision_id uuid)
-returns public.cms_documents
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  revision public.cms_revisions;
-  next_document public.cms_documents;
-begin
-  if not public.is_cms_admin() then
-    raise exception 'CMS administrator access required' using errcode = '42501';
-  end if;
-
-  select * into revision
-  from public.cms_revisions
-  where id = revision_id;
-
-  if revision.id is null then
-    raise exception 'Unknown CMS revision' using errcode = 'P0002';
-  end if;
-
-  update public.cms_documents
-  set draft_content = revision.content
-  where id = revision.document_id
-  returning * into next_document;
-
-  return next_document;
-end;
-$$;
-
-revoke all on function public.publish_cms_document(text, text) from public;
-revoke all on function public.restore_cms_revision(uuid) from public;
-grant execute on function public.publish_cms_document(text, text) to authenticated;
-grant execute on function public.restore_cms_revision(uuid) to authenticated;
-
-alter table public.cms_admins enable row level security;
-alter table public.cms_documents enable row level security;
-alter table public.cms_revisions enable row level security;
-
-create policy "Admins can read their CMS access"
-  on public.cms_admins for select to authenticated
-  using (public.is_cms_admin());
-
-create policy "Admins can read CMS documents including drafts"
-  on public.cms_documents for select to authenticated
-  using (public.is_cms_admin());
-
-create policy "Admins can update CMS drafts"
-  on public.cms_documents for update to authenticated
-  using (public.is_cms_admin())
-  with check (public.is_cms_admin());
-
-create policy "Admins can read CMS revisions"
-  on public.cms_revisions for select to authenticated
-  using (public.is_cms_admin());
-
-grant select on public.cms_documents to authenticated;
-grant update (draft_content) on public.cms_documents to authenticated;
-grant select on public.cms_revisions to authenticated;
-grant select on public.cms_admins to authenticated;
-revoke all on public.cms_published_documents from public;
-grant select on public.cms_published_documents to anon, authenticated;
-
--- Public media bucket. Upload/delete is admin-only.
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'cms-media',
-  'cms-media',
-  true,
-  10485760,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
-)
-on conflict (id) do update set
-  public = excluded.public,
-  file_size_limit = excluded.file_size_limit,
-  allowed_mime_types = excluded.allowed_mime_types;
-
-create policy "CMS media is public"
-  on storage.objects for select
-  to public
-  using (bucket_id = 'cms-media');
-
-create policy "Admins can upload CMS media"
-  on storage.objects for insert
-  to authenticated
-  with check (bucket_id = 'cms-media' and public.is_cms_admin());
-
-create policy "Admins can update CMS media"
-  on storage.objects for update
-  to authenticated
-  using (bucket_id = 'cms-media' and public.is_cms_admin())
-  with check (bucket_id = 'cms-media' and public.is_cms_admin());
-
-create policy "Admins can delete CMS media"
-  on storage.objects for delete
-  to authenticated
-  using (bucket_id = 'cms-media' and public.is_cms_admin());
-
--- Seed inserts are generated below from src/content/default-content.ts.
 
 insert into public.cms_documents (key, title, description, published_content, draft_content)
 values
@@ -301,3 +91,8 @@ insert into public.cms_revisions (document_id, version, content, note)
 select id, version, published_content, 'Initial site content'
 from public.cms_documents
 on conflict (document_id, version) do nothing;
+
+alter table public.cms_documents force row level security;
+alter table public.cms_revisions force row level security;
+
+commit;

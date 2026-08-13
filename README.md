@@ -10,25 +10,30 @@ npm install
 npm run dev
 ```
 
-The Vite development server listens on `127.0.0.1:8080`.
+The Vite development server listens on `127.0.0.1:8080`. Public pages render
+the checked-in defaults unless `/content.json` is present.
+
+To exercise `/admin` and the contact form against a local API:
+
+```sh
+cd server
+cp .env.example .env   # then fill in
+npm install
+npm start
+```
+
+Point `VITE_API_BASE_URL` at `http://127.0.0.1:3106/api` if the frontend and
+API are not same-origin.
 
 ## Content management
 
-The administrator interface is available at `/admin`. Published content is
-public; drafts, revisions, media uploads, and publishing are protected by
-Supabase authentication and a database-backed administrator allowlist.
+The administrator interface is at `/admin`. Published content is a static
+file written at publish time. Drafts, revisions, media uploads, and
+publishing go through the API, which authenticates with an `HttpOnly` cookie
+and authorizes against `cms_admins`.
 
-Apply the migrations in `supabase/migrations` before using the CMS:
-
-```sh
-npx supabase db push
-```
-
-The checked-in default content is rendered whenever Supabase is unavailable, so
-a database outage or an unapplied migration cannot blank the public site.
-
-See `docs/cms.md` for authentication, first deployment, AI editing, and rollback
-procedures.
+See `docs/local-postgres-cms-plan.md` for the design and `docs/cms.md` for
+the deployment runbook.
 
 ## Commands
 
@@ -37,8 +42,9 @@ npm run dev        # local development
 npm run build      # production build
 npm run lint       # ESLint
 npm test           # unit and schema tests
+cd server && npm test
 ```
 
 ## Stack
 
-Vite, React, TypeScript, Tailwind CSS, shadcn/ui, and Supabase.
+Vite, React, TypeScript, Tailwind CSS, shadcn/ui, Node, and PostgreSQL 16.

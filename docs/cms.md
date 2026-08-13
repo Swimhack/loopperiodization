@@ -1,56 +1,81 @@
 # LoopPeriodization CMS operations
 
+The design is in `docs/local-postgres-cms-plan.md`. This file is the runbook.
+
 ## Safety model
 
-- Public pages query `cms_published_documents`, a column-limited view. They
-  cannot query draft content.
-- `/admin` requires a Supabase session and an email in `cms_admins`.
-- Saving only changes `draft_content`.
-- Publishing is a database function that copies the draft to published content
-  and writes an immutable revision.
+- Public pages read `/content.json`, generated at publish time. They never
+  query the database.
+- `/admin` requires an `HttpOnly` session cookie and an email in `cms_admins`.
+- Saving only changes `draft_content`. The API role cannot update
+  `published_content` even if a policy were widened.
+- Publishing is a database function that copies the draft to published content,
+  writes an immutable revision, then regenerates `/content.json`.
 - Restoring a revision changes the draft only. It must be reviewed and
   published explicitly.
-- Checked-in defaults render if Supabase is unavailable, so content API failure
-  cannot blank the public site.
+- Checked-in defaults render if `/content.json` is missing, so a database or
+  API outage cannot blank the public site.
 
 ## First deployment
 
-1. Apply `supabase/migrations/20260812183500_cms.sql`.
-2. Create the initial Supabase Auth user for `swimhack@gmail.com` in the
-   Supabase dashboard. Public signup should remain disabled.
-3. Confirm anonymous access:
-   - can select `cms_published_documents`;
-   - cannot select `cms_documents`, `cms_revisions`, or `cms_admins`.
-4. Confirm the approved user can sign in at `/admin`, save a draft, preview it,
-   publish it, and restore a previous revision.
-5. Add `deploy/nginx-admin-api.conf` to the existing TLS server block and reload
-   nginx only after `nginx -t` succeeds.
-6. Deploy the static bundle with `deploy/atomic-deploy.sh`.
+1. Create the database, roles, and schema:
 
-The CMS migration is additive. It does not delete or rewrite
-`contact_submissions`.
+   ```sh
+   LP_OWNER_PASSWORD=... LP_APP_PASSWORD=... ./db/bootstrap.sh
+   sudo -u postgres psql -d loopperiodization -f db/verify-rls.sql
+   ```
+
+2. Create the first administrator. There is no public signup.
+
+   ```sh
+   cd server
+   PGUSER=lp_owner PGPASSWORD=... PGDATABASE=loopperiodization \
+     node scripts/create-admin.mjs --email swimhack@gmail.com
+   ```
+
+3. Copy `server/.env.example` to `server/.env`, set `PGPASSWORD` to the
+   `lp_app` password, then start the API:
+
+   ```sh
+   cd server
+   npm ci --omit=dev
+   pm2 start ecosystem.config.cjs
+   pm2 save
+   ```
+
+4. Add `deploy/nginx-admin-api.conf` to the existing TLS server block, change
+   `root` to `/var/www/sites/loopperiodization.com/current`, run `nginx -t`,
+   and reload only if the test succeeds.
+
+5. Deploy the static bundle:
+
+   ```sh
+   ./deploy/atomic-deploy.sh
+   ```
+
+6. Sign in at `/admin`, publish once. That writes the first `content.json`.
+   Until then the public site serves the checked-in defaults.
 
 ## Adding another administrator
 
-Create or invite the user in Supabase Auth, then add the lowercase email:
-
-```sql
-insert into public.cms_admins (email)
-values ('editor@example.com')
-on conflict do nothing;
+```sh
+cd server
+PGUSER=lp_owner PGPASSWORD=... PGDATABASE=loopperiodization \
+  node scripts/create-admin.mjs --email editor@example.com
 ```
 
-Authentication alone never grants CMS access.
+The script inserts both `app.users` and `cms_admins`. Authentication alone
+never grants CMS access.
 
 ## AI editing
 
-The admin supplies their own Anthropic key, retained only in browser
+The administrator supplies their own Anthropic key, retained only in browser
 `sessionStorage`. The browser sends the key and current draft to
 `/admin-api/cms/chat`.
 
 The server:
 
-1. validates the Supabase access token;
+1. validates the session cookie;
 2. verifies `is_cms_admin()`;
 3. rate-limits the administrator;
 4. sends the content to Anthropic;
@@ -70,3 +95,7 @@ SITE_ROOT=/var/www/sites/loopperiodization.com ./deploy/rollback.sh
 ```
 
 Pass a release ID to select a specific retained release.
+
+Whole cutover: restore the previous nginx `root` (the
+`loopperiodization.stricklandai.com` path) and reload. The old build is left
+in place until the new stack has been verified.

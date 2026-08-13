@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
 import {
   Check,
   ChevronRight,
@@ -14,8 +13,8 @@ import {
   Send,
   UploadCloud,
 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import type { Database, Json } from '@/integrations/supabase/types';
+import { api } from '@/lib/api';
+import type { CmsDocument, CmsRevision, Json, SessionInfo } from '@/lib/api-types';
 import type { CmsDocumentContent } from '@/content/default-content';
 import { cloneContent, fieldLabel, setAtPath } from '@/content/editor-utils';
 import { Button } from '@/components/ui/button';
@@ -23,12 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
-type CmsDocument = Database['public']['Tables']['cms_documents']['Row'];
-type CmsRevision = Database['public']['Tables']['cms_revisions']['Row'];
-
-const AI_ENDPOINT = import.meta.env.VITE_CMS_AI_ENDPOINT || '/admin-api/cms/chat';
-
-function Login({ onSession }: { onSession: (session: Session) => void }) {
+function Login({ onSession }: { onSession: (session: SessionInfo) => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -38,13 +32,13 @@ function Login({ onSession }: { onSession: (session: Session) => void }) {
     event.preventDefault();
     setLoading(true);
     setError('');
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (signInError || !data.session) {
-      setError(signInError?.message ?? 'Sign in failed');
-      return;
+    try {
+      onSession(await api.signIn(email, password));
+    } catch (signInError) {
+      setError(signInError instanceof Error ? signInError.message : 'Sign in failed');
+    } finally {
+      setLoading(false);
     }
-    onSession(data.session);
   }
 
   return (
@@ -143,7 +137,7 @@ function FieldEditor({ value, path = '', selectedPath, onChange, onUpload }: Fie
 }
 
 export default function Admin() {
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<SessionInfo | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authorized, setAuthorized] = useState(false);
   const [documents, setDocuments] = useState<CmsDocument[]>([]);
@@ -164,12 +158,7 @@ export default function Admin() {
   );
 
   const loadDocuments = useCallback(async (preferredKey?: string) => {
-    const { data, error: queryError } = await supabase
-      .from('cms_documents')
-      .select('*')
-      .order('title');
-    if (queryError) throw queryError;
-    const rows = data ?? [];
+    const rows = await api.documents();
     setDocuments(rows);
     const key = preferredKey || selectedKey || rows[0]?.key || '';
     setSelectedKey(key);
@@ -177,27 +166,19 @@ export default function Admin() {
     if (next) setDraft(cloneContent(next.draft_content));
   }, [selectedKey]);
 
-  const loadRevisions = useCallback(async (documentId: string) => {
-    const { data } = await supabase
-      .from('cms_revisions')
-      .select('*')
-      .eq('document_id', documentId)
-      .order('version', { ascending: false })
-      .limit(20);
-    setRevisions(data ?? []);
+  const loadRevisions = useCallback(async (documentKey: string) => {
+    try {
+      setRevisions(await api.revisions(documentKey));
+    } catch {
+      setRevisions([]);
+    }
   }, []);
 
-  async function verifySession(nextSession: Session | null) {
-    setSession(nextSession);
-    if (!nextSession) {
-      setAuthorized(false);
-      setAuthReady(true);
-      return;
-    }
-    const { data, error: accessError } = await supabase.rpc('is_cms_admin');
-    setAuthorized(!accessError && data === true);
+  async function verifySession(nextSession: SessionInfo | null) {
+    setSession(nextSession?.email ? nextSession : null);
+    setAuthorized(nextSession?.isAdmin === true);
     setAuthReady(true);
-    if (!accessError && data === true) {
+    if (nextSession?.isAdmin) {
       try {
         await loadDocuments();
       } catch (loadError) {
@@ -206,20 +187,27 @@ export default function Admin() {
     }
   }
 
+  async function signOut() {
+    await api.signOut().catch(() => undefined);
+    setSession(null);
+    setAuthorized(false);
+    setDocuments([]);
+  }
+
   useEffect(() => {
-    void supabase.auth.getSession().then(({ data }) => verifySession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      void verifySession(nextSession);
-    });
-    return () => data.subscription.unsubscribe();
-    // verifySession is intentionally tied to auth events, not render identity.
+    void api
+      .session()
+      .then(verifySession)
+      .catch(() => verifySession(null));
+    // verifySession is intentionally tied to the initial auth check, not to
+    // render identity.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (selected) {
       setDraft(cloneContent(selected.draft_content));
-      void loadRevisions(selected.id);
+      void loadRevisions(selected.key);
     }
   }, [selected, loadRevisions]);
 
@@ -248,12 +236,10 @@ export default function Admin() {
   async function persistDraft(showSuccess: boolean): Promise<boolean> {
     if (!selected) return false;
     setError('');
-    const { error: updateError } = await supabase
-      .from('cms_documents')
-      .update({ draft_content: draft as Json })
-      .eq('id', selected.id);
-    if (updateError) {
-      setError(updateError.message);
+    try {
+      await api.saveDraft(selected.key, draft as Json);
+    } catch (updateError) {
+      setError(updateError instanceof Error ? updateError.message : 'Could not save the draft');
       return false;
     }
     await loadDocuments(selected.key);
@@ -276,17 +262,16 @@ export default function Admin() {
       setBusy('');
       return;
     }
-    const { error: publishError } = await supabase.rpc('publish_cms_document', {
-      document_key: selected.key,
-      revision_note: `Published from /admin`,
-    });
-    setBusy('');
-    if (publishError) {
-      setError(publishError.message);
+    try {
+      await api.publish(selected.key, 'Published from /admin');
+    } catch (publishError) {
+      setError(publishError instanceof Error ? publishError.message : 'Could not publish');
       return;
+    } finally {
+      setBusy('');
     }
     await loadDocuments(selected.key);
-    await loadRevisions(selected.id);
+    await loadRevisions(selected.key);
     refreshPreview();
     showNotice('Published to the live site');
   }
@@ -294,11 +279,13 @@ export default function Admin() {
   async function restore(revision: CmsRevision) {
     if (!selected || !window.confirm(`Restore version ${revision.version} into the draft?`)) return;
     setBusy(`restore-${revision.id}`);
-    const { error: restoreError } = await supabase.rpc('restore_cms_revision', { revision_id: revision.id });
-    setBusy('');
-    if (restoreError) {
-      setError(restoreError.message);
+    try {
+      await api.restoreRevision(revision.id);
+    } catch (restoreError) {
+      setError(restoreError instanceof Error ? restoreError.message : 'Could not restore');
       return;
+    } finally {
+      setBusy('');
     }
     await loadDocuments(selected.key);
     refreshPreview();
@@ -307,17 +294,15 @@ export default function Admin() {
 
   async function upload(path: string, file: File) {
     setBusy(`upload-${path}`);
-    const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
-    const objectPath = `${selectedKey}/${Date.now()}-${safeName}`;
-    const { error: uploadError } = await supabase.storage.from('cms-media').upload(objectPath, file, { upsert: false });
-    setBusy('');
-    if (uploadError) {
-      setError(uploadError.message);
-      return;
+    try {
+      const { url } = await api.uploadImage(selectedKey, file);
+      setDraft(current => setAtPath(current, path, url));
+      showNotice('Image uploaded — save the draft to keep it');
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : 'Upload failed');
+    } finally {
+      setBusy('');
     }
-    const { data } = supabase.storage.from('cms-media').getPublicUrl(objectPath);
-    setDraft(current => setAtPath(current, path, data.publicUrl));
-    showNotice('Image uploaded — save the draft to keep it');
   }
 
   async function askAi() {
@@ -326,24 +311,14 @@ export default function Admin() {
     setError('');
     sessionStorage.setItem('cms_anthropic_key', aiKey);
     try {
-      const response = await fetch(AI_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          apiKey: aiKey,
-          documentKey: selected.key,
-          documentTitle: selected.title,
-          content: draft,
-          selectedField,
-          prompt: aiPrompt,
-        }),
+      const content = await api.editWithAi({
+        apiKey: aiKey,
+        documentTitle: selected.title,
+        content: draft as Json,
+        selectedField,
+        prompt: aiPrompt,
       });
-      const result = await response.json();
-      if (!response.ok || !result.content) throw new Error(result.error ?? `AI request failed (${response.status})`);
-      setDraft(result.content);
+      setDraft(content as CmsDocumentContent);
       setAiPrompt('');
       showNotice('AI changes applied to the draft — review and save');
     } catch (requestError) {
@@ -363,7 +338,7 @@ export default function Admin() {
         <div className="max-w-md text-center">
           <h1 className="font-oswald text-2xl uppercase">Access denied</h1>
           <p className="text-slate-400 mt-2">This account is authenticated but is not on the CMS administrator allowlist.</p>
-          <Button className="mt-6" variant="outline" onClick={() => supabase.auth.signOut()}>Sign out</Button>
+          <Button className="mt-6" variant="outline" onClick={() => void signOut()}>Sign out</Button>
         </div>
       </main>
     );
@@ -376,13 +351,13 @@ export default function Admin() {
           <div className="w-9 h-9 rounded-lg bg-[#FF1A1A] grid place-items-center font-oswald font-bold">LP</div>
           <div>
             <h1 className="font-oswald uppercase leading-none">LoopPeriodization CMS</h1>
-            <p className="text-[11px] text-slate-500 mt-1">{session.user.email}</p>
+            <p className="text-[11px] text-slate-500 mt-1">{session.email}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {notice && <span className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-400 mr-2"><Check className="w-3.5 h-3.5" />{notice}</span>}
           <a href="/" target="_blank" rel="noreferrer" className="p-2 text-slate-400 hover:text-white" title="Open live site"><ExternalLink className="w-4 h-4" /></a>
-          <Button size="sm" variant="ghost" onClick={() => supabase.auth.signOut()}><LogOut className="w-4 h-4 mr-1.5" /> Sign out</Button>
+          <Button size="sm" variant="ghost" onClick={() => void signOut()}><LogOut className="w-4 h-4 mr-1.5" /> Sign out</Button>
         </div>
       </header>
 

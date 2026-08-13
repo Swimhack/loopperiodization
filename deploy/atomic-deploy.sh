@@ -7,7 +7,7 @@ KEEP_RELEASES="${KEEP_RELEASES:-5}"
 
 cd "$REPO_DIR"
 
-if [[ -n "$(git status --porcelain)" && "${ALLOW_DIRTY:-0}" != "1" ]]; then
+if [[ -d .git && -n "$(git status --porcelain)" && "${ALLOW_DIRTY:-0}" != "1" ]]; then
   echo "Refusing to deploy a dirty working tree. Commit first or set ALLOW_DIRTY=1." >&2
   exit 1
 fi
@@ -20,8 +20,12 @@ npm run build
 test -f dist/index.html
 test -d dist/assets
 
-mkdir -p "$SITE_ROOT/releases"
-SHA="$(git rev-parse --short=12 HEAD)"
+mkdir -p "$SITE_ROOT/releases" "$SITE_ROOT/media" "$SITE_ROOT/shared"
+if [[ -d .git ]]; then
+  SHA="$(git rev-parse --short=12 HEAD)"
+else
+  SHA="nogit"
+fi
 RELEASE_ID="$(date -u +%Y%m%dT%H%M%SZ)-$SHA"
 STAGING="$SITE_ROOT/releases/.staging-$RELEASE_ID"
 RELEASE="$SITE_ROOT/releases/$RELEASE_ID"

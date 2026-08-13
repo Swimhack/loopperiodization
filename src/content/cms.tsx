@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { api, fetchPublishedContent } from '@/lib/api';
 import {
   DEFAULT_CONTENT,
   type CmsDocumentContent,
@@ -32,9 +32,10 @@ interface ContentProviderProps {
 }
 
 /**
- * Public pages read published CMS documents. The admin preview reads drafts.
- * Checked-in defaults are always rendered first and remain the fallback if the
- * CMS migration has not been applied or Supabase is temporarily unavailable.
+ * Public pages read the content file written at publish time, so they depend on
+ * neither the API nor the database. The admin preview reads drafts through the
+ * API instead. Checked-in defaults render first and remain the fallback if
+ * nothing has been published yet or the file cannot be fetched.
  */
 export function ContentProvider({ children, draft = false }: ContentProviderProps) {
   const [content, setContent] = useState<ContentMap>(DEFAULT_CONTENT);
@@ -43,23 +44,23 @@ export function ContentProvider({ children, draft = false }: ContentProviderProp
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    const field = draft ? 'draft_content' : 'published_content';
-    const query = draft
-      ? supabase.from('cms_documents').select('key,draft_content')
-      : supabase.from('cms_published_documents').select('key,published_content');
-    const { data, error } = await query;
+    try {
+      const documents = draft
+        ? Object.fromEntries((await api.documents()).map(row => [row.key, row.draft_content]))
+        : await fetchPublishedContent();
 
-    if (!error && data) {
       const next: ContentMap = { ...DEFAULT_CONTENT };
-      for (const row of data as unknown as Array<Record<string, unknown>>) {
-        const key = row.key as CmsDocumentKey;
-        const value = row[field];
-        if (key in DEFAULT_CONTENT && isObject(value)) next[key] = value;
+      let applied = 0;
+      for (const [key, value] of Object.entries(documents)) {
+        if (key in DEFAULT_CONTENT && isObject(value)) {
+          next[key as CmsDocumentKey] = value;
+          applied += 1;
+        }
       }
       setContent(next);
-      setUsingFallbacks(data.length === 0);
-    } else {
-      // A missing CMS must never blank or break the public site.
+      setUsingFallbacks(applied === 0);
+    } catch {
+      // A missing or unreachable CMS must never blank or break the public site.
       setContent(DEFAULT_CONTENT);
       setUsingFallbacks(true);
     }

@@ -1,0 +1,20 @@
+{
+  "name": "loopperiodization-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "First-party CMS, auth, and contact API for loopperiodization.com",
+  "main": "src/index.mjs",
+  "scripts": {
+    "start": "node src/index.mjs",
+    "create-admin": "node scripts/create-admin.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.0.2",
+    "pg": "^8.13.1"
+  }
+}

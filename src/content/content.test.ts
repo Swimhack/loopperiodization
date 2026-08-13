@@ -33,13 +33,10 @@ describe('default CMS content', () => {
   });
 
   it('keeps database seeds synchronized with every document key', () => {
-    const migration = readFileSync(
-      resolve(process.cwd(), 'supabase/migrations/20260812183500_cms.sql'),
-      'utf8',
-    );
+    const seed = readFileSync(resolve(process.cwd(), 'db/002-seed.sql'), 'utf8');
     for (const document of DEFAULT_DOCUMENTS) {
-      expect(migration).toContain(`'${document.key}'`);
-      expect(migration).toContain(JSON.stringify(document.content).replaceAll("'", "''"));
+      expect(seed).toContain(`'${document.key}'`);
+      expect(seed).toContain(JSON.stringify(document.content).replaceAll("'", "''"));
     }
   });
 });

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, { message: 'Please enter your name' }).max(100, { message: 'Name must be under 100 characters' }),
@@ -54,22 +54,25 @@ const ContactForm = () => {
 
     setIsSubmitting(true);
 
-    const { error } = await supabase.from('contact_submissions').insert({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      goal: parsed.data.goal || null,
-      message: parsed.data.message,
-    });
-
-    setIsSubmitting(false);
-
-    if (error) {
+    try {
+      await api.submitContact({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        goal: parsed.data.goal,
+        message: parsed.data.message,
+      });
+    } catch (error) {
       toast({
         title: "Message didn't send",
-        description: 'Something went wrong. Please try again, or email loopperiodization@gmail.com directly.',
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : 'Something went wrong. Please try again, or email loopperiodization@gmail.com directly.',
         variant: 'destructive',
       });
       return;
+    } finally {
+      setIsSubmitting(false);
     }
 
     toast({

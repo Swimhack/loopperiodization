@@ -1,4 +1,4 @@
-import type { Json } from '@/integrations/supabase/types';
+import type { Json } from '@/lib/api-types';
 import type { CmsDocumentContent } from './default-content';
 
 export function cloneContent(value: Json): CmsDocumentContent {

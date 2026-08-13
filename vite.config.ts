@@ -22,5 +22,8 @@ export default defineConfig(({ command }) => {
         "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
+    test: {
+      exclude: ["server/**", "node_modules/**", "dist/**"],
+    },
   };
 });
