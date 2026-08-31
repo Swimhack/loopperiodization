@@ -13,6 +13,8 @@ import {
   readJson,
   sendJson,
   sessionCookie,
+  sseSend,
+  sseStart,
 } from './http.mjs';
 import { isCmsAdmin, login, logout, purgeExpiredSessions, resolveSession } from './auth.mjs';
 import {
@@ -27,10 +29,15 @@ import {
 } from './cms.mjs';
 import { storeImage } from './media.mjs';
 import { editContent } from './ai.mjs';
+import { runAgent } from './agent.mjs';
+import { createGroqClient } from './groq.mjs';
+import { TOOL_DEFINITIONS, createToolkit, fetchUrlAsText } from './tools.mjs';
+import { sameShape } from './shape.mjs';
 
 const loginLimiter = new RateLimiter(10, 15 * 60_000);
 const contactLimiter = new RateLimiter(5, 10 * 60_000);
 const aiLimiter = new RateLimiter(30, 60 * 60_000);
+const agentLimiter = new RateLimiter(40, 60 * 60_000);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -54,6 +61,38 @@ function string(value, { min = 1, max, field }) {
     throw new HttpError(400, `${field} must be between ${min} and ${max} characters`);
   }
   return text;
+}
+
+/**
+ * Prior turns are replayed as plain text only. Tool transcripts are deliberately
+ * not resent: they are large, they are already reflected in the content, and the
+ * browser is not a trustworthy source of what a tool previously returned.
+ */
+function agentHistory(value) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .slice(-8)
+    .filter(entry => entry && (entry.role === 'user' || entry.role === 'assistant'))
+    .map(entry => ({ role: entry.role, content: String(entry.content ?? '').slice(0, 2000) }))
+    .filter(entry => entry.content.length > 0);
+}
+
+/**
+ * The browser sends the draft it is actually showing, which may contain unsaved
+ * edits, so the model reasons about what the administrator sees. It is accepted
+ * only if it still has the shape of the stored draft, so a client cannot use
+ * this to put an arbitrary structure into the model's context or into a patch
+ * validated against it.
+ */
+function workingDraft(stored, submitted) {
+  if (submitted === undefined) return stored;
+  if (!submitted || typeof submitted !== 'object' || Array.isArray(submitted)) {
+    throw new HttpError(400, 'The working draft must be a JSON object');
+  }
+  if (!sameShape(stored, submitted)) {
+    throw new HttpError(409, 'The editor is out of date with the saved draft. Reload and try again.');
+  }
+  return submitted;
 }
 
 const routes = [
@@ -212,6 +251,101 @@ const routes = [
   },
 
   {
+    method: 'GET',
+    pattern: /^\/api\/cms\/ai\/status$/,
+    handler: async (req, res) => {
+      await requireAdmin(req);
+      const { groq } = config.ai;
+      sendJson(res, 200, {
+        available: Boolean(groq.apiKey),
+        model: groq.apiKey ? groq.model : null,
+        searchModel: groq.apiKey ? groq.searchModel : null,
+        maxSteps: groq.maxSteps,
+        tools: TOOL_DEFINITIONS.map(tool => tool.function.name),
+      });
+    },
+  },
+
+  {
+    method: 'POST',
+    pattern: /^\/api\/cms\/agent$/,
+    handler: async (req, res) => {
+      const identity = await requireAdmin(req);
+      agentLimiter.check(identity.email);
+
+      const { groq: groqConfig } = config.ai;
+      if (!groqConfig.apiKey) {
+        throw new HttpError(503, 'Server-side AI is not configured. Set GROQ_API_KEY and restart the API.');
+      }
+
+      const body = await readJson(req);
+      const prompt = string(body.prompt, { max: 4000, field: 'Prompt' });
+      const documentKey = assertDocumentKey(String(body.documentKey ?? ''));
+      const selectedField = typeof body.selectedField === 'string' ? body.selectedField.slice(0, 200) : '';
+
+      const documents = await listDocuments(identity);
+      const target = documents.find(document => document.key === documentKey);
+      if (!target) throw new HttpError(404, 'Unknown CMS document');
+
+      const drafts = new Map(documents.map(document => [document.key, document.draft_content]));
+      drafts.set(documentKey, workingDraft(target.draft_content, body.draft));
+
+      const groq = createGroqClient({
+        apiKey: groqConfig.apiKey,
+        baseUrl: groqConfig.baseUrl,
+        timeoutMs: groqConfig.timeoutMs,
+      });
+
+      const toolkit = createToolkit({
+        documents: documents.map(({ key, title, description }) => ({ key, title, description })),
+        readDocument: async key => drafts.get(key),
+        search: query =>
+          groq.search({
+            model: groqConfig.searchModel,
+            query,
+            maxTokens: groqConfig.maxTokens,
+          }),
+        fetchUrl: url =>
+          fetchUrlAsText(url, {
+            maxBytes: config.fetch.maxBytes,
+            timeoutMs: config.fetch.timeoutMs,
+          }),
+      });
+
+      const aborter = new AbortController();
+      req.on('close', () => aborter.abort());
+
+      sseStart(res);
+      try {
+        for await (const event of runAgent({
+          groq,
+          toolkit,
+          model: groqConfig.model,
+          maxTokens: groqConfig.maxTokens,
+          maxSteps: groqConfig.maxSteps,
+          documentKey,
+          documentTitle: target.title,
+          selectedField,
+          documents: documents.map(({ key, title }) => ({ key, title })),
+          history: agentHistory(body.history),
+          prompt,
+          signal: aborter.signal,
+        })) {
+          if (res.writableEnded) break;
+          sseSend(res, event);
+        }
+      } catch (error) {
+        if (!(error instanceof HttpError)) console.error('[api] agent failed', error);
+        sseSend(res, {
+          type: 'error',
+          message: error instanceof HttpError ? error.message : 'The assistant stopped unexpectedly',
+        });
+      }
+      res.end();
+    },
+  },
+
+  {
     method: 'POST',
     pattern: /^\/api\/contact$/,
     handler: async (req, res) => {
@@ -276,6 +410,7 @@ const maintenance = setInterval(() => {
   loginLimiter.sweep();
   contactLimiter.sweep();
   aiLimiter.sweep();
+  agentLimiter.sweep();
   purgeExpiredSessions().catch(error => console.error('[api] session purge failed', error.message));
 }, 60 * 60_000);
 maintenance.unref();
@@ -283,6 +418,11 @@ maintenance.unref();
 server.listen(config.port, config.host, async () => {
   console.log(`[api] listening on http://${config.host}:${config.port}`);
   console.log(`[api] database ${config.database.user}@${config.database.database}, site root ${config.siteRoot}`);
+  console.log(
+    config.ai.groq.apiKey
+      ? `[api] editor AI enabled: ${config.ai.groq.model} with web search via ${config.ai.groq.searchModel}`
+      : '[api] editor AI disabled — set GROQ_API_KEY to enable /edit chat, tools, and web search',
+  );
 
   // The content file is only ever written under an administrator identity, so
   // startup reports on it rather than regenerating it. Until it exists the

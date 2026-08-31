@@ -1,9 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, fetchPublishedContent } from '@/lib/api';
+import { writePath } from './patch';
 import {
   DEFAULT_CONTENT,
   type CmsDocumentContent,
   type CmsDocumentKey,
+  type CmsValue,
 } from './default-content';
 
 type ContentMap = Record<CmsDocumentKey, CmsDocumentContent>;
@@ -37,10 +39,15 @@ interface ContentProviderProps {
  * API instead. Checked-in defaults render first and remain the fallback if
  * nothing has been published yet or the file cannot be fetched.
  */
+type Overlay = Record<string, Record<string, CmsValue>>;
+
 export function ContentProvider({ children, draft = false }: ContentProviderProps) {
   const [content, setContent] = useState<ContentMap>(DEFAULT_CONTENT);
   const [loading, setLoading] = useState(true);
   const [usingFallbacks, setUsingFallbacks] = useState(true);
+  // Unsaved editor changes, applied on top of the fetched drafts so the preview
+  // shows work in progress without anything being written to the database.
+  const [overlay, setOverlay] = useState<Overlay>({});
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -74,17 +81,42 @@ export function ContentProvider({ children, draft = false }: ContentProviderProp
   useEffect(() => {
     if (!draft) return;
     const handleMessage = (event: MessageEvent) => {
-      if (event.origin === window.location.origin && event.data?.type === 'cms:refresh') {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as { type?: string; documents?: Overlay };
+
+      if (data?.type === 'cms:refresh') {
         void refresh();
+        return;
+      }
+      if (data?.type === 'cms:patch' && data.documents && typeof data.documents === 'object') {
+        setOverlay(data.documents);
       }
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
   }, [draft, refresh]);
 
+  const patched = useMemo(() => {
+    const keys = Object.keys(overlay);
+    if (keys.length === 0) return content;
+
+    const next = { ...content };
+    for (const key of keys) {
+      if (!(key in next)) continue;
+      let document = next[key as CmsDocumentKey];
+      // writePath ignores a path that no longer resolves, so a stale overlay
+      // degrades to showing the saved value rather than breaking the render.
+      for (const [path, value] of Object.entries(overlay[key])) {
+        document = writePath(document, path, value);
+      }
+      next[key as CmsDocumentKey] = document;
+    }
+    return next;
+  }, [content, overlay]);
+
   const value = useMemo(
-    () => ({ content, loading, usingFallbacks, refresh }),
-    [content, loading, usingFallbacks, refresh],
+    () => ({ content: patched, loading, usingFallbacks, refresh }),
+    [patched, loading, usingFallbacks, refresh],
   );
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;

@@ -1,4 +1,5 @@
 import type {
+  AiStatus,
   CmsDocument,
   CmsRevision,
   Json,
@@ -96,6 +97,18 @@ export const api = {
     });
   },
 
+  /**
+   * Whether the server has its own inference credential. The editor asks so it
+   * can say plainly that AI is unconfigured rather than failing on first use.
+   */
+  aiStatus(): Promise<AiStatus> {
+    return request<AiStatus>('/cms/ai/status');
+  },
+
+  /**
+   * Legacy whole-document rewrite against a key the administrator supplies
+   * themselves. Retained as an optional upgrade; /edit does not require it.
+   */
   async editWithAi(payload: {
     apiKey: string;
     documentTitle: string;

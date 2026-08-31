@@ -67,22 +67,104 @@ PGUSER=lp_owner PGPASSWORD=... PGDATABASE=loopperiodization \
 The script inserts both `app.users` and `cms_admins`. Authentication alone
 never grants CMS access.
 
+## The editor
+
+`/edit` is the address the site owner uses. `/admin` is the same screen under
+its original address and continues to work; `/edit/preview` and
+`/admin/preview` are likewise the same page.
+
+The layout is mobile-first. On a phone it is one column with tabs at the bottom
+— Chat, Fields, Preview — and the composer sits directly above them. From
+1024px the preview moves alongside the chat. There is no third column.
+
+Chat is the primary surface. The field tree is one tap away and is the right
+tool for anything a model should not touch: a booking URL, an image, an exact
+email address.
+
 ## AI editing
 
-The administrator supplies their own Anthropic key, retained only in browser
-`sessionStorage`. The browser sends the key and current draft to
-`/admin-api/cms/chat`.
+The assistant runs on the server. An administrator never pastes a model
+credential into the browser.
 
-The server:
+### Switching it on
 
-1. validates the session cookie;
-2. verifies `is_cms_admin()`;
-3. rate-limits the administrator;
-4. sends the content to Anthropic;
-5. rejects any response that changes keys, types, nesting, or array lengths.
+Set `GROQ_API_KEY` in `server/.env` and restart the API:
 
-AI output updates the local draft editor only. It is never saved or published
-without explicit administrator actions.
+```sh
+cd server
+pm2 restart loopperiodization-api
+pm2 logs loopperiodization-api --lines 20
+```
+
+Startup logs which state it is in:
+
+```
+[api] editor AI enabled: openai/gpt-oss-120b with web search via groq/compound-mini
+[api] editor AI disabled — set GROQ_API_KEY to enable /edit chat, tools, and web search
+```
+
+Free keys come from <https://console.groq.com/keys>. The key belongs in
+`server/.env` and nowhere else — not in the repository, not in the built bundle,
+not in a browser. `/edit` says plainly that AI editing is off when the key is
+absent, and every field remains editable by hand.
+
+Two models, both on the free tier, because they do different jobs:
+
+| Variable | Default | Job |
+| --- | --- | --- |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Runs the tool loop. Needs function calling. |
+| `GROQ_SEARCH_MODEL` | `groq/compound-mini` | Answers `web_search`. Groq runs the search server-side, so web search needs no second provider account. |
+
+`GROQ_MAX_STEPS` (default 6) caps the tool calls in one turn. The free tier
+meters tokens per minute, so the loop trims tool output the model has already
+acted on and keeps only the newest whole. If a turn is rate limited the chat says
+so and the request is safe to repeat.
+
+### The tools
+
+Each tool call appears in the chat as it runs, with its query, the sources it
+found, or the fields it changed.
+
+| Tool | What it does |
+| --- | --- |
+| `web_search` | Searches the live web and returns an answer with sources. |
+| `fetch_url` | Reads one public http(s) page as text. Refuses non-public addresses and re-checks every redirect. |
+| `read_cms_document` | Reads a document as a list of editable field paths and values. |
+| `propose_cms_patch` | Proposes text changes for review. Writes nothing. |
+
+### What the assistant cannot do
+
+- It cannot save and it cannot publish. `propose_cms_patch` returns a diff. The
+  edits reach the working draft when the administrator taps Apply, and reach the
+  live site only when they separately save and publish.
+- It cannot change structure. A patch replaces the text at existing field paths.
+  Adding, removing, renaming, or reordering a field is rejected, as is changing a
+  field that is not text, and the finished document is checked against
+  `sameShape()` regardless.
+- It cannot see anything outside the CMS documents. The draft the browser sends
+  is accepted only if it still has the shape of the stored draft.
+
+Requests are rate limited per administrator (40 an hour) on top of the session
+and `is_cms_admin()` checks every other CMS route uses.
+
+### Optional: your own Anthropic key
+
+`/admin-api/cms/chat` still accepts a whole-document rewrite against a key the
+administrator supplies per request, kept only in browser `sessionStorage` and
+never stored on the server. It is an upgrade, not a requirement, and `/edit` does
+not use it.
+
+## Local development
+
+The dev server proxies `/admin-api/` to `http://127.0.0.1:3106` the way nginx
+does in production, so `/edit` works locally against a running API:
+
+```sh
+cd server && npm start   # in one shell
+npm run dev              # in another, then open http://127.0.0.1:8080/edit
+```
+
+Point it elsewhere with `VITE_DEV_API_TARGET`.
 
 ## Rollback
 

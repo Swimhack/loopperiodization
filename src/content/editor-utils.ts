@@ -25,6 +25,11 @@ export function setAtPath(root: CmsDocumentContent, path: string, value: unknown
   return next;
 }
 
+/** The DOM id the field tree renders, so a preview selection can scroll to it. */
+export function fieldElementId(path: string) {
+  return `field-${path.replaceAll('.', '-')}`;
+}
+
 export function fieldLabel(path: string) {
   const leaf = path.split('.').at(-1) ?? path;
   if (/^\d+$/.test(leaf)) return `Item ${Number(leaf) + 1}`;

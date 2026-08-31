@@ -56,7 +56,7 @@ const SYSTEM_PROMPT = [
 
 export async function editContent({ apiKey, documentTitle, selectedField, content, prompt }) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), config.ai.timeoutMs);
+  const timer = setTimeout(() => controller.abort(), config.ai.anthropic.timeoutMs);
 
   let response;
   try {
@@ -69,8 +69,8 @@ export async function editContent({ apiKey, documentTitle, selectedField, conten
         'anthropic-version': ANTHROPIC_VERSION,
       },
       body: JSON.stringify({
-        model: config.ai.model,
-        max_tokens: config.ai.maxTokens,
+        model: config.ai.anthropic.model,
+        max_tokens: config.ai.anthropic.maxTokens,
         system: SYSTEM_PROMPT,
         messages: [{ role: 'user', content: buildPrompt({ documentTitle, selectedField, content, prompt }) }],
       }),

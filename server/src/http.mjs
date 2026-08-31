@@ -1,11 +1,7 @@
 import { config, MAX_JSON_BYTES } from './config.mjs';
+import { HttpError } from './errors.mjs';
 
-export class HttpError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
+export { HttpError };
 
 export function sendJson(res, status, body) {
   const payload = JSON.stringify(body ?? {});
@@ -17,6 +13,27 @@ export function sendJson(res, status, body) {
     'Referrer-Policy': 'same-origin',
   });
   res.end(payload);
+}
+
+/**
+ * Server-sent events, so the editor can show a tool loop as it happens rather
+ * than after it finishes. nginx already disables proxy buffering for the API
+ * location, which is what makes the incremental flush reach the browser.
+ */
+export function sseStart(res) {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-store, no-transform',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'same-origin',
+  });
+}
+
+export function sseSend(res, event) {
+  if (res.writableEnded) return;
+  res.write(`data: ${JSON.stringify(event)}\n\n`);
 }
 
 export async function readBuffer(req, maxBytes) {
