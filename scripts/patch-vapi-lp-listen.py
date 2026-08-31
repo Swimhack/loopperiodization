@@ -97,6 +97,9 @@ if status != 200 or not isinstance(assistants, list):
 
 existing = next((a for a in assistants if a.get("name") == "LoopPeriodization listen"), None)
 
+# Vapi rejects maxTokens < 50 and waitSeconds > 5. Silence comes from an
+# empty first message, no backchannel, office sound off, and a custom LLM
+# that returns empty completions so TTS has nothing to speak.
 assistant_payload = {
     "name": "LoopPeriodization listen",
     "firstMessage": "",
@@ -129,13 +132,8 @@ assistant_payload = {
         "fillerInjectionEnabled": False,
     },
     "startSpeakingPlan": {
-        "waitSeconds": 600,
+        "waitSeconds": 5,
         "smartEndpointingEnabled": False,
-        "transcriptionEndpointingPlan": {
-            "onPunctuationSeconds": 600,
-            "onNoPunctuationSeconds": 600,
-            "onNumberSeconds": 600,
-        },
     },
     "messagePlan": {
         "idleMessages": [],
@@ -143,10 +141,11 @@ assistant_payload = {
         "idleMessageMaxSpokenCount": 0,
     },
     "model": {
-        "provider": "openai",
-        "model": "gpt-4o-mini",
+        "provider": "custom-llm",
+        "url": "https://loopperiodization.com/admin-api/voice-llm",
+        "model": "lp-mute",
         "temperature": 0,
-        "maxTokens": 1,
+        "maxTokens": 50,
         "messages": [{"role": "system", "content": SYSTEM}],
         "tools": [],
     },
@@ -160,19 +159,16 @@ def write_assistant(payload):
 
 status, assistant = write_assistant(assistant_payload)
 if status not in (200, 201):
-    fallback = dict(assistant_payload)
-    fallback["startSpeakingPlan"] = {
-        "waitSeconds": 120,
-        "smartEndpointingEnabled": False,
-        "transcriptionEndpointingPlan": {
-            "onPunctuationSeconds": 120,
-            "onNoPunctuationSeconds": 120,
-            "onNumberSeconds": 120,
-        },
+    openai_mute = dict(assistant_payload)
+    openai_mute["model"] = {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "temperature": 0,
+        "maxTokens": 50,
+        "messages": [{"role": "system", "content": SYSTEM}],
     }
-    status, assistant = write_assistant(fallback)
+    status, assistant = write_assistant(openai_mute)
 if status not in (200, 201):
-    # Strip newer optional fields that some orgs reject. Mute contract stays.
     minimal = {
         "name": "LoopPeriodization listen",
         "firstMessage": "",
@@ -186,10 +182,16 @@ if status not in (200, 201):
         "serverUrl": "https://loopperiodization.com/admin-api/voice",
         "serverUrlSecret": secret,
         "serverMessages": ["transcript", "conversation-update", "status-update", "end-of-call-report"],
-        "startSpeakingPlan": {"waitSeconds": 120, "smartEndpointingEnabled": False},
+        "startSpeakingPlan": {"waitSeconds": 5, "smartEndpointingEnabled": False},
         "messagePlan": {"idleMessages": []},
-        "model": assistant_payload["model"],
         "transcriber": assistant_payload["transcriber"],
+        "model": {
+            "provider": "openai",
+            "model": "gpt-4o-mini",
+            "temperature": 0,
+            "maxTokens": 50,
+            "messages": [{"role": "system", "content": SYSTEM}],
+        },
     }
     status, assistant = write_assistant(minimal)
 print("assistant_write", status, assistant.get("name") if isinstance(assistant, dict) else type(assistant))
@@ -213,6 +215,7 @@ print("office_sound_off", assistant.get("backgroundSound") == "off")
 print("long_silence", assistant.get("silenceTimeoutSeconds") == 3600)
 wait = ((assistant.get("startSpeakingPlan") or {}).get("waitSeconds"))
 print("wait_seconds", wait)
+print("model_provider", (assistant.get("model") or {}).get("provider"))
 
 st, phones = req("GET", "https://api.vapi.ai/phone-number")
 if st != 200 or not isinstance(phones, list):

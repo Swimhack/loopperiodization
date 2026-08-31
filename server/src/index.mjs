@@ -311,6 +311,27 @@ const routes = [
 
   {
     method: 'POST',
+    pattern: /^\/api\/voice-llm\/chat\/completions$/,
+    handler: async (req, res) => {
+      await readJson(req).catch(() => ({}));
+      sendJson(res, 200, {
+        id: 'lp-mute',
+        object: 'chat.completion',
+        created: Math.floor(Date.now() / 1000),
+        model: 'lp-mute',
+        choices: [
+          {
+            index: 0,
+            message: { role: 'assistant', content: '' },
+            finish_reason: 'stop',
+          },
+        ],
+      });
+    },
+  },
+
+  {
+    method: 'POST',
     pattern: /^\/api\/contact$/,
     handler: async (req, res) => {
       contactLimiter.check(clientIp(req) ?? 'unknown');
@@ -335,7 +356,7 @@ const server = http.createServer(async (req, res) => {
   let status = 500;
   try {
     const pathname = new URL(req.url, config.siteOrigin).pathname;
-    if (pathname !== '/api/voice') assertSameOrigin(req);
+    if (!pathname.startsWith('/api/voice')) assertSameOrigin(req);
     const route = routes.find(
       candidate => candidate.method === req.method && candidate.pattern.test(pathname),
     );
