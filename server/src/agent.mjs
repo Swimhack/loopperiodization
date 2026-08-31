@@ -69,6 +69,18 @@ function listenPrompt({ documentKey, documentTitle, documentDescription, otherKe
     .join('\n');
 }
 
+function listenBriefing(content) {
+  const keys = Object.keys(content && typeof content === 'object' ? content : {});
+  return [
+    'Open-section fields:',
+    keys.join(', ') || '(none)',
+    '```json',
+    JSON.stringify(content, null, 2).slice(0, 6_000),
+    '```',
+    'If the JSON is cut off, only rewrite fields you can see.',
+  ].join('\n');
+}
+
 function contentBriefing(content, selectedFields) {
   const lines = [
     'The current draft of the open section:',
@@ -162,7 +174,7 @@ export async function runEditorAgent(
       role: 'user',
       content:
         mode === 'listen'
-          ? `${contentBriefing(content, selectedFields)}\n\nConversation just heard (no command was given — infer whether this section should change):\n${prompt}`
+          ? `${listenBriefing(content)}\n\nConversation just heard (no command was given — infer whether this section should change):\n${prompt}`
           : `${contentBriefing(content, selectedFields)}\n\nInstruction: ${prompt}`,
     },
   ];
@@ -176,7 +188,17 @@ export async function runEditorAgent(
         messages,
         // The final step answers in prose: a loop that runs out of steps should
         // still tell the administrator where it got to.
-        ...(last ? {} : { tools: TOOL_SCHEMAS, tool_choice: 'auto' }),
+        ...(last
+          ? {}
+          : {
+              tools:
+                mode === 'listen'
+                  ? TOOL_SCHEMAS.filter(schema =>
+                      ['propose_cms_patch', 'read_cms_document'].includes(schema.function?.name),
+                    )
+                  : TOOL_SCHEMAS,
+              tool_choice: 'auto',
+            }),
       },
       { fetchImpl },
     );
