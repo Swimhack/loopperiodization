@@ -10,8 +10,10 @@ import Schedule from "./pages/Schedule";
 import NotFound from "./pages/NotFound";
 import { ContentProvider } from "./content/cms";
 
-const Admin = React.lazy(() => import("./pages/Admin"));
-const AdminPreview = React.lazy(() => import("./pages/AdminPreview"));
+// The editor and its preview are only ever loaded by an administrator, so they
+// stay out of the bundle every visitor downloads.
+const Edit = React.lazy(() => import("./pages/Edit"));
+const EditPreview = React.lazy(() => import("./pages/AdminPreview"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -47,8 +49,12 @@ const App = () => {
               <Route path="/programs" element={<Navigate to="/" replace />} />
               <Route path="/schedule" element={withPublishedContent(<Schedule />)} />
               <Route path="/contact" element={withPublishedContent(<Contact />)} />
-              <Route path="/admin" element={lazyPage(<Admin />)} />
-              <Route path="/admin/preview" element={lazyPage(<AdminPreview />)} />
+              {/* /edit is the address the site owner uses; /admin is the same
+                  screen under its original address and keeps working. */}
+              <Route path="/edit" element={lazyPage(<Edit />)} />
+              <Route path="/edit/preview" element={lazyPage(<EditPreview />)} />
+              <Route path="/admin" element={lazyPage(<Edit />)} />
+              <Route path="/admin/preview" element={lazyPage(<EditPreview />)} />
               <Route path="*" element={withPublishedContent(<NotFound />)} />
             </Routes>
           </BrowserRouter>

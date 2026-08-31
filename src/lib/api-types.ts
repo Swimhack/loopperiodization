@@ -32,6 +32,15 @@ export interface SessionInfo {
   isAdmin: boolean;
 }
 
+/** Reported by the API so the editor never has to guess whether AI will work. */
+export interface AiStatus {
+  available: boolean;
+  model: string | null;
+  searchModel: string | null;
+  maxSteps: number;
+  tools: string[];
+}
+
 export interface UploadedImage {
   url: string;
   contentType: string;
