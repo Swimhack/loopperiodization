@@ -15,7 +15,7 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { api, streamAgent } from '@/lib/api';
-import type { AgentToolName, CmsDocument, CmsRevision, Json, SessionInfo } from '@/lib/api-types';
+import type { AgentToolName, CmsDocument, CmsRevision, Json, SessionInfo, VoiceStatus } from '@/lib/api-types';
 import type { CmsDocumentContent } from '@/content/default-content';
 import { cloneContent, setAtPath } from '@/content/editor-utils';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ChatPanel } from '@/components/editor/ChatPanel';
+import { ListenBar } from '@/components/editor/ListenBar';
 import { EditorLogin } from '@/components/editor/EditorLogin';
 import { FieldsPanel } from '@/components/editor/FieldsPanel';
 import { HistoryPanel } from '@/components/editor/HistoryPanel';
@@ -98,6 +99,8 @@ export default function Editor({ defaultTab = 'chat' }: { defaultTab?: EditorTab
 
   const previewRef = useRef<HTMLIFrameElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const [voice, setVoice] = useState<VoiceStatus | null>(null);
+  const voiceSeen = useRef(new Set<string>());
 
   const selected = useMemo(
     () => documents.find(document => document.key === selectedKey) ?? null,
@@ -173,6 +176,49 @@ export default function Editor({ defaultTab = 'chat' }: { defaultTab?: EditorTab
   }, []);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  useEffect(() => {
+    if (!authorized) return undefined;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const next = await api.voiceStatus();
+        if (stop) return;
+        setVoice(next);
+        for (const event of next.events || []) {
+          const id = `${event.at || ''}:${event.type}:${event.text || event.document || ''}`;
+          if (voiceSeen.current.has(id)) continue;
+          voiceSeen.current.add(id);
+          if (event.type === 'heard' && event.text) {
+            setEntries(current => [...current, { kind: 'heard', id: nextId(), text: event.text || '' }]);
+          } else if (event.type === 'published') {
+            setEntries(current => [
+              ...current,
+              {
+                kind: 'assistant',
+                id: nextId(),
+                text: event.text || `Live update on ${event.title || 'the site'} from the listen line.`,
+              },
+            ]);
+            void loadDocuments(event.document);
+            void loadRevisions(event.document || selectedKey);
+            refreshPreview();
+            showNotice(event.text || 'Published from the listen line');
+          } else if (event.type === 'error' && event.text) {
+            setEntries(current => [...current, { kind: 'error', id: nextId(), text: event.text || '' }]);
+          }
+        }
+      } catch {
+        /* keep polling */
+      }
+    };
+    const id = window.setInterval(tick, 1200);
+    void tick();
+    return () => {
+      stop = true;
+      window.clearInterval(id);
+    };
+  }, [authorized, loadDocuments, loadRevisions, selectedKey]);
 
   function showNotice(message: string) {
     setNotice(message);
@@ -480,6 +526,8 @@ export default function Editor({ defaultTab = 'chat' }: { defaultTab?: EditorTab
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
+
+      <ListenBar voice={voice} />
 
       {(notice || error) && (
         <p

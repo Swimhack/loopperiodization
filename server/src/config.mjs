@@ -88,6 +88,14 @@ export const config = {
   // Requests carry the visitor address in X-Forwarded-For because nginx is in
   // front. Only trust it when that is actually the case.
   trustProxy: process.env.TRUST_PROXY !== '0',
+
+  // Silent listen line. The assistant never speaks. Transcripts hit /api/voice.
+  // Phone display is operator-only — never put it on the public chrome.
+  voice: {
+    secret: process.env.LP_VOICE_WEBHOOK_SECRET || '',
+    phoneDisplay: process.env.LP_VOICE_PHONE_DISPLAY || '',
+    debounceMs: integer('LP_VOICE_DEBOUNCE_MS', 8_000),
+  },
 };
 
 export const MAX_JSON_BYTES = integer('MAX_JSON_BYTES', 512 * 1024);

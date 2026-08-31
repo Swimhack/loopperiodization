@@ -48,6 +48,27 @@ function systemPrompt({ documentKey, documentTitle, documentDescription, otherKe
     .join('\n');
 }
 
+function listenPrompt({ documentKey, documentTitle, documentDescription, otherKeys }) {
+  return [
+    'You are the editing assistant for LoopPeriodization, listening to a live conversation.',
+    '',
+    VOICE,
+    '',
+    `The open section is "${documentTitle}" (${documentKey})${documentDescription ? `: ${documentDescription}` : ''}.`,
+    otherKeys.length ? `Other sections you can read with read_cms_document: ${otherKeys.join(', ')}.` : '',
+    '',
+    'How to listen:',
+    '- James will not give you a verbal command. Infer website copy changes from the conversation itself.',
+    '- Only rewrite fields that already exist, and only when the conversation clearly supports the new wording.',
+    '- If nothing on this section should change, do not call propose_cms_patch. Say that nothing needed a change.',
+    '- Never invent a credential, price, address, email, or phone number.',
+    '- Leave the footer attribution to Strickland Technology exactly as it is.',
+    '- propose_cms_patch is the only way to change anything.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 function contentBriefing(content, selectedFields) {
   const lines = [
     'The current draft of the open section:',
@@ -99,6 +120,7 @@ export async function runEditorAgent(
     selectedFields = [],
     history = [],
     prompt,
+    mode = 'edit',
     emit,
   },
   { fetchImpl = globalThis.fetch, readDocument = readDraftDocument } = {},
@@ -126,9 +148,23 @@ export async function runEditorAgent(
   };
 
   const messages = [
-    { role: 'system', content: systemPrompt({ documentKey, documentTitle, documentDescription, otherKeys }) },
+    {
+      role: 'system',
+      content: (mode === 'listen' ? listenPrompt : systemPrompt)({
+        documentKey,
+        documentTitle,
+        documentDescription,
+        otherKeys,
+      }),
+    },
     ...history.map(turn => ({ role: turn.role, content: turn.content })),
-    { role: 'user', content: `${contentBriefing(content, selectedFields)}\n\nInstruction: ${prompt}` },
+    {
+      role: 'user',
+      content:
+        mode === 'listen'
+          ? `${contentBriefing(content, selectedFields)}\n\nConversation just heard (no command was given — infer whether this section should change):\n${prompt}`
+          : `${contentBriefing(content, selectedFields)}\n\nInstruction: ${prompt}`,
+    },
   ];
 
   for (let step = 0; step < config.ai.maxSteps; step += 1) {

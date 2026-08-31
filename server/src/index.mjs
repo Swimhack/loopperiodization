@@ -29,6 +29,7 @@ import { storeImage } from './media.mjs';
 import { runEditorAgent } from './agent.mjs';
 import { TOOL_NAMES } from './agent-tools.mjs';
 import { aiConfigured } from './groq.mjs';
+import { ingestVoicePayload, publicVoiceView, voiceAuthorized } from './voice.mjs';
 
 const loginLimiter = new RateLimiter(10, 15 * 60_000);
 const contactLimiter = new RateLimiter(5, 10 * 60_000);
@@ -281,6 +282,34 @@ const routes = [
   },
 
   {
+    method: 'GET',
+    pattern: /^\/api\/cms\/voice$/,
+    handler: async (req, res) => {
+      await requireAdmin(req);
+      sendJson(res, 200, publicVoiceView());
+    },
+  },
+
+  {
+    method: 'GET',
+    pattern: /^\/api\/voice$/,
+    handler: async (req, res) => {
+      if (!voiceAuthorized(req)) throw new HttpError(401, 'Unauthorized');
+      sendJson(res, 200, publicVoiceView());
+    },
+  },
+
+  {
+    method: 'POST',
+    pattern: /^\/api\/voice$/,
+    handler: async (req, res) => {
+      if (!voiceAuthorized(req)) throw new HttpError(401, 'Unauthorized');
+      const body = await readJson(req);
+      sendJson(res, 200, await ingestVoicePayload(body));
+    },
+  },
+
+  {
     method: 'POST',
     pattern: /^\/api\/contact$/,
     handler: async (req, res) => {
@@ -305,9 +334,8 @@ const server = http.createServer(async (req, res) => {
   const started = Date.now();
   let status = 500;
   try {
-    assertSameOrigin(req);
-
     const pathname = new URL(req.url, config.siteOrigin).pathname;
+    if (pathname !== '/api/voice') assertSameOrigin(req);
     const route = routes.find(
       candidate => candidate.method === req.method && candidate.pattern.test(pathname),
     );

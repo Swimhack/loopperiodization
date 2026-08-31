@@ -22,7 +22,8 @@ export type ChatEntry =
       detail: Json;
     }
   | { kind: 'patch'; id: string; applied: AgentFieldChange[]; note: string }
-  | { kind: 'error'; id: string; text: string };
+  | { kind: 'error'; id: string; text: string }
+  | { kind: 'heard'; id: string; text: string };
 
 export const TOOL_LABELS: Record<string, string> = {
   web_search: 'Searching the web',

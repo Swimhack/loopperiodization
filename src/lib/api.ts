@@ -2,6 +2,7 @@ import type {
   AgentEvent,
   AgentRequest,
   AgentStatus,
+  VoiceStatus,
   CmsDocument,
   CmsRevision,
   Json,
@@ -101,6 +102,10 @@ export const api = {
 
   agentStatus(): Promise<AgentStatus> {
     return request<AgentStatus>('/cms/agent');
+  },
+
+  voiceStatus(): Promise<VoiceStatus> {
+    return request<VoiceStatus>('/cms/voice');
   },
 
   submitContact(payload: {

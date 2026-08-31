@@ -70,6 +70,27 @@ export interface AgentStatus {
   tools: AgentToolName[];
 }
 
+export interface VoiceEvent {
+  type: 'live' | 'heard' | 'idle' | 'published' | 'ended' | 'error';
+  text?: string;
+  document?: string;
+  title?: string;
+  note?: string;
+  at?: string;
+  applied?: AgentFieldChange[];
+}
+
+export interface VoiceStatus {
+  ok: boolean;
+  phone: string;
+  live: boolean;
+  call_id: string | null;
+  updated_at: string;
+  last_heard: string;
+  last_publish: VoiceEvent | null;
+  events: VoiceEvent[];
+}
+
 export interface AgentRequest {
   documentKey: string;
   content: Json;
