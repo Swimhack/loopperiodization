@@ -95,6 +95,8 @@ export const config = {
     secret: process.env.LP_VOICE_WEBHOOK_SECRET || '',
     phoneDisplay: process.env.LP_VOICE_PHONE_DISPLAY || '',
     debounceMs: integer('LP_VOICE_DEBOUNCE_MS', 8_000),
+    actorUserId: process.env.LP_VOICE_ACTOR_USER_ID || '',
+    actorEmail: (process.env.LP_VOICE_ACTOR_EMAIL || '').trim().toLowerCase(),
   },
 };
 

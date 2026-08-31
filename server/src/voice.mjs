@@ -65,15 +65,20 @@ export function publicVoiceView() {
 }
 
 export async function loadVoiceActor() {
-  const { rows } = await pool.query(
-    `select u.id, u.email
-     from app.users u
-     join public.cms_admins a on a.email = u.email
-     order by u.email
-     limit 1`,
-  );
-  if (!rows[0]) throw new Error('No CMS administrator is available for the listen line');
-  actor = { userId: rows[0].id, email: rows[0].email };
+  if (config.voice.actorUserId && config.voice.actorEmail) {
+    actor = { userId: config.voice.actorUserId, email: config.voice.actorEmail };
+    return actor;
+  }
+  if (!config.voice.actorEmail) {
+    throw new Error('No CMS administrator is configured for the listen line');
+  }
+  // login_start is SECURITY DEFINER and read-only: it returns the user id
+  // for an email. lp_app cannot select app.users directly.
+  const { rows } = await pool.query('select user_id from app.login_start($1)', [
+    config.voice.actorEmail,
+  ]);
+  if (!rows[0]?.user_id) throw new Error('No CMS administrator is available for the listen line');
+  actor = { userId: rows[0].user_id, email: config.voice.actorEmail };
   return actor;
 }
 
@@ -95,12 +100,12 @@ async function flushConversation() {
   const blob = utterances.join(' ').replace(/\s+/g, ' ').trim();
   if (blob.length < 24) return;
   flushing = true;
-  const identity = actor || (await loadVoiceActor());
   const documentKey = pickDocumentKey(blob, 'about');
   const workingUtterances = utterances.slice();
   utterances = [];
 
   try {
+    const identity = actor || (await loadVoiceActor());
     const documents = await listDocuments(identity);
     const document = documents.find(row => row.key === documentKey) || documents.find(row => row.key === 'about');
     if (!document) throw new HttpError(404, 'No CMS document for the listen line');
