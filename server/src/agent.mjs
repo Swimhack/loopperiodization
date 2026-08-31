@@ -186,6 +186,9 @@ export async function runEditorAgent(
       {
         model: config.ai.model,
         messages,
+        // Groq's free TPM cap counts max_completion_tokens. Listen turns must
+        // stay under 8000 total or the apply step 413s.
+        ...(mode === 'listen' ? { max_completion_tokens: 1200 } : {}),
         // The final step answers in prose: a loop that runs out of steps should
         // still tell the administrator where it got to.
         ...(last
