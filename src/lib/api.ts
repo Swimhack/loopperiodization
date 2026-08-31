@@ -1,4 +1,7 @@
 import type {
+  AgentEvent,
+  AgentRequest,
+  AgentStatus,
   CmsDocument,
   CmsRevision,
   Json,
@@ -96,15 +99,8 @@ export const api = {
     });
   },
 
-  async editWithAi(payload: {
-    apiKey: string;
-    documentTitle: string;
-    selectedField: string;
-    content: Json;
-    prompt: string;
-  }): Promise<Json> {
-    const { content } = await request<{ content: Json }>('/cms/chat', json('POST', payload));
-    return content;
+  agentStatus(): Promise<AgentStatus> {
+    return request<AgentStatus>('/cms/agent');
   },
 
   submitContact(payload: {
@@ -116,6 +112,59 @@ export const api = {
     return request('/contact', json('POST', payload));
   },
 };
+
+/**
+ * Runs one turn of the editing assistant.
+ *
+ * Inference happens on the server, so nothing here carries a model key. The
+ * reply is newline-delimited JSON rather than one document: a turn can involve
+ * several web searches and page reads, and each one is shown as it happens.
+ */
+export async function* streamAgent(
+  payload: AgentRequest,
+  signal?: AbortSignal,
+): AsyncGenerator<AgentEvent> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}/cms/agent`, {
+      ...json('POST', payload),
+      credentials: 'include',
+      signal,
+    });
+  } catch (error) {
+    if ((error as Error)?.name === 'AbortError') return;
+    throw new ApiError('Could not reach the server. Check your connection and try again.', 0);
+  }
+
+  if (!response.ok || !response.body) {
+    const body = await response.json().catch(() => null);
+    throw new ApiError(body?.error ?? `The assistant is unavailable (${response.status})`, response.status);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      let newline = buffer.indexOf('\n');
+      while (newline !== -1) {
+        const line = buffer.slice(0, newline).trim();
+        buffer = buffer.slice(newline + 1);
+        newline = buffer.indexOf('\n');
+        if (line) yield JSON.parse(line) as AgentEvent;
+      }
+    }
+    // A stream cut short mid-line is a truncated turn, not an event.
+    if (buffer.trim()) yield JSON.parse(buffer.trim()) as AgentEvent;
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+}
 
 /**
  * Published content is a static file written at publish time, so public pages
