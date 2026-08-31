@@ -159,7 +159,10 @@ export const DEFAULT_DOCUMENTS: CmsDocumentDefinition[] = [
         { label: 'Schedule', href: '/schedule' },
         { label: 'Contact', href: '/contact' },
       ],
-      addressLines: ['123 Fitness Avenue', 'Strength City, SC 10001', 'info@loopperiodization.com', '(123) 456-7890'],
+      // Contact details only. There is no storefront address or published
+      // phone number, and a placeholder for either would be a lie on a page
+      // people use to reach a real coach.
+      addressLines: ['info@loopperiodization.com'],
       copyright: 'LoopPeriodization.com. All rights reserved.',
       attributionLabel: 'Strickland Technology',
       attributionUrl: 'https://stricklandtechnology.net',

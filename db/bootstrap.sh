@@ -78,5 +78,5 @@ echo
 echo "Done. Next:"
 echo "  1. Create an administrator:"
 echo "       cd server && PGUSER=lp_owner PGPASSWORD=... PGDATABASE=${DB_NAME} \\"
-echo "         node scripts/create-admin.mjs --email swimhack@gmail.com"
+echo "         node scripts/create-admin.mjs --email <your-address>"
 echo "  2. Start the API, then publish once to generate content.json."

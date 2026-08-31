@@ -91,7 +91,7 @@ export async function publishDocument(identity, documentKey, note) {
   const published = await withTransaction(identity, async client => {
     const { rows } = await client.query(
       'select key, version, published_at from public.publish_cms_document($1, $2)',
-      [documentKey, note ?? 'Published from /admin'],
+      [documentKey, note ?? 'Published from the editor'],
     );
     return rows[0];
   });
