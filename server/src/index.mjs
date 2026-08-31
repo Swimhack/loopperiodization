@@ -26,7 +26,9 @@ import {
   saveDraft,
 } from './cms.mjs';
 import { storeImage } from './media.mjs';
-import { editContent } from './ai.mjs';
+import { runEditorAgent } from './agent.mjs';
+import { TOOL_NAMES } from './agent-tools.mjs';
+import { aiConfigured } from './groq.mjs';
 
 const loginLimiter = new RateLimiter(10, 15 * 60_000);
 const contactLimiter = new RateLimiter(5, 10 * 60_000);
@@ -186,28 +188,95 @@ const routes = [
   },
 
   {
+    method: 'GET',
+    pattern: /^\/api\/cms\/agent$/,
+    handler: async (req, res) => {
+      await requireAdmin(req);
+      // The interface names the tools before the first prompt, so it asks the
+      // server which ones exist rather than hard-coding a list that can drift.
+      sendJson(res, 200, { configured: aiConfigured(), tools: TOOL_NAMES });
+    },
+  },
+
+  /**
+   * The AI editor. Inference runs here, against the server's own Groq key, so
+   * no key ever reaches a browser and an administrator does not need one.
+   *
+   * The response is a stream of newline-delimited JSON events rather than one
+   * document: a turn can take several model round trips and the point of the
+   * interface is that the administrator watches the tool calls happen. Anything
+   * that can be rejected — authentication, rate limit, a malformed body — is
+   * rejected before the stream opens, so a failure there is still an ordinary
+   * JSON error response.
+   */
+  {
     method: 'POST',
-    pattern: /^\/api\/cms\/chat$/,
+    pattern: /^\/api\/cms\/agent$/,
     handler: async (req, res) => {
       const identity = await requireAdmin(req);
+      if (!aiConfigured()) {
+        throw new HttpError(503, 'AI editing is not configured on this server');
+      }
       aiLimiter.check(identity.email);
-      const body = await readJson(req);
 
-      const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
-      if (!apiKey) throw new HttpError(400, 'An Anthropic API key is required');
+      const body = await readJson(req);
+      const documentKey = assertDocumentKey(String(body.documentKey ?? ''));
       if (!body.content || typeof body.content !== 'object' || Array.isArray(body.content)) {
         throw new HttpError(400, 'Content must be a JSON object');
       }
+      const prompt = string(body.prompt, { max: 4000, field: 'Prompt' });
 
-      const edited = await editContent({
-        apiKey,
-        documentTitle: string(body.documentTitle ?? 'Document', { max: 120, field: 'Document title' }),
-        selectedField: typeof body.selectedField === 'string' ? body.selectedField.slice(0, 200) : '',
-        content: body.content,
-        prompt: string(body.prompt, { max: 4000, field: 'Prompt' }),
+      const selectedFields = Array.isArray(body.selectedFields)
+        ? body.selectedFields.filter(field => typeof field === 'string').slice(0, 20).map(field => field.slice(0, 300))
+        : [];
+
+      const history = Array.isArray(body.history)
+        ? body.history
+            .filter(turn => turn && (turn.role === 'user' || turn.role === 'assistant') && typeof turn.content === 'string')
+            .slice(-8)
+            .map(turn => ({ role: turn.role, content: turn.content.slice(0, 4000) }))
+        : [];
+
+      const documents = await listDocuments(identity);
+      const document = documents.find(candidate => candidate.key === documentKey);
+      if (!document) throw new HttpError(404, 'Unknown CMS document');
+
+      res.writeHead(200, {
+        'Content-Type': 'application/x-ndjson; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+        // nginx buffers proxied responses by default, which would hold every
+        // event until the turn finished.
+        'X-Accel-Buffering': 'no',
       });
 
-      sendJson(res, 200, { content: edited });
+      const emit = event => {
+        if (!res.writableEnded) res.write(`${JSON.stringify(event)}\n`);
+      };
+
+      try {
+        await runEditorAgent({
+          identity,
+          documentKey,
+          documentTitle: document.title,
+          documentDescription: document.description,
+          otherKeys: documents.map(candidate => candidate.key).filter(key => key !== documentKey),
+          content: body.content,
+          selectedFields,
+          history,
+          prompt,
+          emit,
+        });
+        emit({ type: 'done' });
+      } catch (error) {
+        if (!(error instanceof HttpError)) console.error('[api] agent failure', error);
+        emit({
+          type: 'error',
+          message: error instanceof HttpError ? error.message : 'The assistant could not finish that request',
+        });
+      } finally {
+        res.end();
+      }
     },
   },
 

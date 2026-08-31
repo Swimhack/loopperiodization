@@ -10,8 +10,8 @@ import Schedule from "./pages/Schedule";
 import NotFound from "./pages/NotFound";
 import { ContentProvider } from "./content/cms";
 
-const Admin = React.lazy(() => import("./pages/Admin"));
-const AdminPreview = React.lazy(() => import("./pages/AdminPreview"));
+const Editor = React.lazy(() => import("./pages/Editor"));
+const EditorPreview = React.lazy(() => import("./pages/EditorPreview"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -47,8 +47,13 @@ const App = () => {
               <Route path="/programs" element={<Navigate to="/" replace />} />
               <Route path="/schedule" element={withPublishedContent(<Schedule />)} />
               <Route path="/contact" element={withPublishedContent(<Contact />)} />
-              <Route path="/admin" element={lazyPage(<Admin />)} />
-              <Route path="/admin/preview" element={lazyPage(<AdminPreview />)} />
+              {/* /edit and /admin are the same editor. /edit opens on the
+                  assistant; /admin opens on the fields, which is what an
+                  administrator arriving at the old address expects. */}
+              <Route path="/edit" element={lazyPage(<Editor defaultTab="chat" />)} />
+              <Route path="/edit/preview" element={lazyPage(<EditorPreview />)} />
+              <Route path="/admin" element={lazyPage(<Editor defaultTab="fields" />)} />
+              <Route path="/admin/preview" element={lazyPage(<EditorPreview />)} />
               <Route path="*" element={withPublishedContent(<NotFound />)} />
             </Routes>
           </BrowserRouter>

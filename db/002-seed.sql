@@ -21,9 +21,10 @@ set role lp_owner;
 alter table public.cms_documents no force row level security;
 alter table public.cms_revisions no force row level security;
 
-insert into public.cms_admins (email)
-values ('swimhack@gmail.com')
-on conflict do nothing;
+-- No administrator is seeded here. A cms_admins row on its own grants nothing
+-- without a matching app.users row, and hard-coding an address would put a real
+-- person's email in the repository. Run scripts/create-admin.mjs instead, which
+-- writes both.
 
 insert into public.cms_documents (key, title, description, published_content, draft_content)
 values
@@ -80,8 +81,8 @@ values
   'footer',
   'Footer',
   'Footer description, links, contact details, and legal links.',
-  '{"description":"Elite coaching and periodized training programs designed to maximize your performance and help you achieve your fitness goals.","socialLinks":[{"network":"facebook","label":"Facebook","href":""},{"network":"instagram","label":"Instagram","href":""},{"network":"twitter","label":"Twitter","href":""},{"network":"linkedin","label":"LinkedIn","href":""}],"quickLinks":[{"label":"About","href":"/"},{"label":"How I Can Help","href":"/#how-i-help"},{"label":"Schedule","href":"/schedule"},{"label":"Contact","href":"/contact"}],"addressLines":["123 Fitness Avenue","Strength City, SC 10001","info@loopperiodization.com","(123) 456-7890"],"copyright":"LoopPeriodization.com. All rights reserved.","attributionLabel":"Strickland Technology","attributionUrl":"https://stricklandtechnology.net","legalLinks":[{"label":"Privacy Policy","href":""},{"label":"Terms of Service","href":""}]}'::jsonb,
-  '{"description":"Elite coaching and periodized training programs designed to maximize your performance and help you achieve your fitness goals.","socialLinks":[{"network":"facebook","label":"Facebook","href":""},{"network":"instagram","label":"Instagram","href":""},{"network":"twitter","label":"Twitter","href":""},{"network":"linkedin","label":"LinkedIn","href":""}],"quickLinks":[{"label":"About","href":"/"},{"label":"How I Can Help","href":"/#how-i-help"},{"label":"Schedule","href":"/schedule"},{"label":"Contact","href":"/contact"}],"addressLines":["123 Fitness Avenue","Strength City, SC 10001","info@loopperiodization.com","(123) 456-7890"],"copyright":"LoopPeriodization.com. All rights reserved.","attributionLabel":"Strickland Technology","attributionUrl":"https://stricklandtechnology.net","legalLinks":[{"label":"Privacy Policy","href":""},{"label":"Terms of Service","href":""}]}'::jsonb
+  '{"description":"Elite coaching and periodized training programs designed to maximize your performance and help you achieve your fitness goals.","socialLinks":[{"network":"facebook","label":"Facebook","href":""},{"network":"instagram","label":"Instagram","href":""},{"network":"twitter","label":"Twitter","href":""},{"network":"linkedin","label":"LinkedIn","href":""}],"quickLinks":[{"label":"About","href":"/"},{"label":"How I Can Help","href":"/#how-i-help"},{"label":"Schedule","href":"/schedule"},{"label":"Contact","href":"/contact"}],"addressLines":["info@loopperiodization.com"],"copyright":"LoopPeriodization.com. All rights reserved.","attributionLabel":"Strickland Technology","attributionUrl":"https://stricklandtechnology.net","legalLinks":[{"label":"Privacy Policy","href":""},{"label":"Terms of Service","href":""}]}'::jsonb,
+  '{"description":"Elite coaching and periodized training programs designed to maximize your performance and help you achieve your fitness goals.","socialLinks":[{"network":"facebook","label":"Facebook","href":""},{"network":"instagram","label":"Instagram","href":""},{"network":"twitter","label":"Twitter","href":""},{"network":"linkedin","label":"LinkedIn","href":""}],"quickLinks":[{"label":"About","href":"/"},{"label":"How I Can Help","href":"/#how-i-help"},{"label":"Schedule","href":"/schedule"},{"label":"Contact","href":"/contact"}],"addressLines":["info@loopperiodization.com"],"copyright":"LoopPeriodization.com. All rights reserved.","attributionLabel":"Strickland Technology","attributionUrl":"https://stricklandtechnology.net","legalLinks":[{"label":"Privacy Policy","href":""},{"label":"Terms of Service","href":""}]}'::jsonb
 )
 on conflict (key) do update set
   title = excluded.title,

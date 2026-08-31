@@ -43,3 +43,37 @@ export interface PublishedContentFile {
   generatedAt: string;
   documents: Record<string, Json>;
 }
+
+export type AgentToolName = 'web_search' | 'fetch_url' | 'read_cms_document' | 'propose_cms_patch';
+
+export interface AgentFieldChange {
+  path: string;
+  before: Json;
+  after: Json;
+}
+
+/**
+ * One event from the editing assistant's stream. The turn is a sequence of
+ * these rather than a single answer, because watching the tool calls happen is
+ * the point of the interface.
+ */
+export type AgentEvent =
+  | { type: 'tool_call'; id: string; name: AgentToolName | string; arguments: Record<string, Json> }
+  | { type: 'tool_result'; id: string; name: string; ok: boolean; summary: string; detail: Json }
+  | { type: 'patch'; content: Json; applied: AgentFieldChange[]; note: string }
+  | { type: 'message'; text: string }
+  | { type: 'done' }
+  | { type: 'error'; message: string };
+
+export interface AgentStatus {
+  configured: boolean;
+  tools: AgentToolName[];
+}
+
+export interface AgentRequest {
+  documentKey: string;
+  content: Json;
+  prompt: string;
+  selectedFields: string[];
+  history: Array<{ role: 'user' | 'assistant'; content: string }>;
+}

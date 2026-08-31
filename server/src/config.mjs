@@ -58,10 +58,31 @@ export const config = {
     ]),
   },
 
+  // Groq's free tier covers both the tool-calling model and the built-in web
+  // search, so the editor needs one server-side key and the browser needs none.
   ai: {
-    model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-5-20250929',
-    maxTokens: integer('ANTHROPIC_MAX_TOKENS', 8000),
-    timeoutMs: integer('ANTHROPIC_TIMEOUT_MS', 90_000),
+    apiKey: process.env.GROQ_API_KEY || '',
+    baseUrl: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1',
+
+    // Orchestrates the loop. Supports custom function tools.
+    model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
+
+    // Backs the web_search tool. Compound Mini runs Groq's built-in search
+    // server side, which is why web_search needs no second provider or key.
+    searchModel: process.env.GROQ_SEARCH_MODEL || 'groq/compound-mini',
+
+    maxTokens: integer('GROQ_MAX_TOKENS', 8000),
+    timeoutMs: integer('GROQ_TIMEOUT_MS', 60_000),
+
+    // A hard ceiling on model round trips, so one prompt cannot bill or block
+    // the box indefinitely.
+    maxSteps: integer('GROQ_MAX_STEPS', 8),
+
+    fetch: {
+      maxBytes: integer('AI_FETCH_MAX_BYTES', 512 * 1024),
+      timeoutMs: integer('AI_FETCH_TIMEOUT_MS', 15_000),
+      maxRedirects: integer('AI_FETCH_MAX_REDIRECTS', 3),
+    },
   },
 
   // Requests carry the visitor address in X-Forwarded-For because nginx is in

@@ -33,7 +33,7 @@ function PreviewBridge() {
   ) : null;
 }
 
-export default function AdminPreview() {
+export default function EditorPreview() {
   return (
     <ContentProvider draft>
       <style>{`

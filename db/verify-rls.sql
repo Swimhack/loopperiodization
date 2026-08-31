@@ -57,11 +57,15 @@ select public.is_cms_admin() = false as non_admin_is_not_cms_admin;
 commit;
 reset role;
 
+-- Read the address to probe with out of the allowlist rather than naming one
+-- here, so no administrator's email lives in the repository. This block reports
+-- false until the first administrator exists; create one and re-run.
 \echo === an administrator can read documents ===
+select email as probe_email from public.cms_admins order by email limit 1 \gset
 set role lp_app;
 begin;
 select set_config('app.user_id', gen_random_uuid()::text, true),
-       set_config('app.user_email', 'swimhack@gmail.com', true);
+       set_config('app.user_email', :'probe_email', true);
 select count(*) > 0 as admin_sees_documents from public.cms_documents;
 select public.is_cms_admin() as admin_is_cms_admin;
 commit;
@@ -70,8 +74,8 @@ reset role;
 \echo === identity does not leak across transactions ===
 set role lp_app;
 begin;
-select set_config('app.user_email', 'swimhack@gmail.com', true);
-select current_setting('app.user_email', true) = 'swimhack@gmail.com' as set_inside_transaction;
+select set_config('app.user_email', :'probe_email', true);
+select current_setting('app.user_email', true) = :'probe_email' as set_inside_transaction;
 commit;
 select coalesce(current_setting('app.user_email', true), '') = '' as cleared_after_commit;
 reset role;
