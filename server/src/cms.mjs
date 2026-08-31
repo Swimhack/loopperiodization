@@ -26,6 +26,20 @@ export function listDocuments(identity) {
   });
 }
 
+/** One document, for the AI editor's read_cms_document tool. */
+export function readDraftDocument(identity, documentKey) {
+  return withTransaction(identity, async client => {
+    const { rows } = await client.query(
+      `select key, title, description, draft_content, version, updated_at
+       from public.cms_documents
+       where key = $1`,
+      [documentKey],
+    );
+    if (rows.length === 0) throw new HttpError(404, 'Unknown CMS document');
+    return rows[0];
+  });
+}
+
 export function listRevisions(identity, documentKey, limit = 20) {
   return withTransaction(identity, async client => {
     const { rows } = await client.query(
